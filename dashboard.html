@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 :root{
   /* ── 슬레이트×민트 테마 · 그린→네이비, 골드 액센트 유지 ── */
@@ -183,25 +184,8 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
 .miss-name{font-family:'Noto Serif KR',serif;color:var(--cream);font-weight:600;margin-bottom:8px}
 @media print{ .cmt-btns,.cmt-hint,.rep-week-sel{display:none!important} .cmt-area{border:1px solid #ccc;color:#000;background:#fff;min-height:auto} }
 @media (max-width:640px){ .cmt-area{min-height:190px} }
-/* ── 가정통신문(뉴스레터) ── */
+/* ── 가정통신문 PDF: 화면 밖에서 그린 뒤 캡처 ── */
 #nlHost{position:fixed;left:-99999px;top:0;z-index:-1}
-.nl{width:760px;background:var(--bg-dark);color:var(--text-primary);font-family:'Noto Sans KR',sans-serif}
-.nl-inner{padding:40px 44px}
-.nl-head{text-align:center;border-bottom:1px solid var(--border-soft);padding-bottom:24px;margin-bottom:22px}
-.nl-logo{width:230px;max-width:70%;height:auto;opacity:0.95;margin:0 auto 12px;display:block}
-.nl-title{font-family:'Noto Serif KR',serif;font-size:1.55rem;color:var(--cream);font-weight:700;margin:8px 0 4px}
-.nl-sub{color:var(--text-muted);font-size:0.86rem;letter-spacing:0.4px}
-.nl-greet{background:var(--bg-card);border:1px solid var(--border-line);border-left:3px solid var(--gold);border-radius:8px;padding:18px 20px;color:var(--text-secondary);font-size:0.92rem;line-height:1.85;margin-bottom:22px}
-.nl-sec{margin-bottom:22px}
-.nl-sec-t{font-family:'Noto Serif KR',serif;color:var(--gold);font-size:0.9rem;letter-spacing:2px;margin-bottom:13px;padding-bottom:9px;border-bottom:1px solid var(--border-soft)}
-.nl-comment{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:10px;padding:22px 24px;white-space:pre-wrap;color:var(--cream);font-size:0.96rem;line-height:1.95}
-.nl-comment-t{font-family:'Noto Serif KR',serif;color:var(--gold);font-size:0.95rem;letter-spacing:2px;margin-bottom:12px}
-.nl-foot{text-align:center;color:var(--text-muted);font-size:0.78rem;border-top:1px solid var(--border-line);padding-top:18px;margin-top:6px;letter-spacing:1px}
-.nl-cover{width:760px;height:1040px;background:var(--bg-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.nl-cover .nl-logo{width:340px;margin-bottom:34px}
-.nl-cover h1{font-family:'Noto Serif KR',serif;font-size:2.1rem;color:var(--cream);margin-bottom:16px;letter-spacing:1px}
-.nl-cover .c-sub{color:var(--gold-soft);font-size:1.1rem;margin-bottom:6px}
-.nl-cover .c-meta{color:var(--text-muted);font-size:0.92rem;margin-top:26px;line-height:2}
 .pdf-overlay{position:fixed;inset:0;background:rgba(15,18,11,.82);z-index:9999;display:none;align-items:center;justify-content:center}
 .pdf-overlay-box{display:flex;flex-direction:column;align-items:center;gap:15px;background:var(--bg-card);border:1px solid var(--border-soft);border-radius:14px;padding:30px 42px}
 .pdf-overlay-text{color:var(--cream);font-size:0.95rem;font-weight:500}
@@ -249,53 +233,136 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
 .nl-card.on{background:var(--gold);color:var(--bg-dark);font-weight:700;border-color:var(--gold)}
 .nlc-sub{margin:10px 0}
 .nlc-sub-t{font-size:0.8rem;color:#cbb88a;margin-bottom:6px;font-weight:600}
-/* ══ 가정통신문 프리미엄 (2page 고정 · 아이보리×네이비×골드, 테마 변수 미사용) ══ */
-.nlp-page{width:760px;height:1075px;background:#f7f4ec;color:#2a2e38;font-family:'Noto Sans KR',sans-serif;position:relative;overflow:hidden;box-sizing:border-box}
-.nlp-frame{position:absolute;top:16px;left:16px;right:16px;bottom:16px;border:1px solid rgba(28,44,82,.22)}
-.nlp-frame::after{content:'';position:absolute;top:5px;left:5px;right:5px;bottom:5px;border:1px solid rgba(176,141,87,.4)}
-.nlp-wm{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);width:520px;opacity:.045}
-.nlp-inner{position:relative;padding:36px 50px}
-.nlp-head{text-align:center;padding-bottom:12px;border-bottom:1px solid rgba(28,44,82,.16);margin-bottom:14px}
-.nlp-logo{width:150px;height:auto;margin:0 auto 8px;display:block}
-.nlp-title{font-family:'Noto Serif KR',serif;font-size:1.5rem;font-weight:700;color:#1c2c52;letter-spacing:11px;margin-bottom:6px;padding-left:11px}
-.nlp-brand{font-size:.75rem;letter-spacing:6px;color:#a4926f}
-.nlp-meta{display:flex;justify-content:space-between;font-size:.79rem;color:#737a88;margin-bottom:13px}
-.nlp-greet{font-size:.88rem;line-height:1.65;color:#3a4154;background:#fffdf8;border:1px solid rgba(28,44,82,.1);border-left:3px solid #b08d57;border-radius:7px;padding:11px 15px;margin-bottom:15px}
-.nlp-sec-t{font-family:'Noto Serif KR',serif;font-size:.9rem;font-weight:700;color:#1c2c52;letter-spacing:2px;margin:0 0 9px;padding-left:10px;border-left:3px solid #b08d57}
-.nlp-stats{display:flex;gap:9px;margin-bottom:15px}
-.nlp-stat{flex:1;background:#fffdf8;border:1px solid rgba(28,44,82,.1);border-radius:8px;padding:10px 8px;text-align:center}
-.nlp-stat .v{font-family:'Noto Serif KR',serif;font-size:1.24rem;font-weight:700;color:#1c2c52;line-height:1}
-.nlp-stat .l{font-size:.67rem;color:#7b8190;margin-top:5px;letter-spacing:.3px}
-.nlp-grid2{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-bottom:14px}
-.nlp-card{background:#fffdf8;border:1px solid rgba(28,44,82,.1);border-radius:10px;padding:12px 15px}
-.nlp-card-t{font-size:.75rem;color:#7b8190;letter-spacing:1px;margin-bottom:8px;text-align:center}
-.nlp-bar-v{font-family:'Noto Serif KR',serif;font-size:13px;fill:#1c2c52;font-weight:700}
-.nlp-bar-x{font-size:11px;fill:#8a8676}
-.nlp-dn-num{font-family:'Noto Serif KR',serif;font-size:21px;fill:#1c2c52;font-weight:700}
-.nlp-dn-lab{font-size:10px;fill:#9a958a}
-.nlp-lg{display:flex;align-items:center;gap:7px;font-size:.8rem;color:#3a4154;margin:5px 0}
-.nlp-lg .d{width:10px;height:10px;border-radius:2px;flex:none}
-.nlp-lg .n{flex:1}
-.nlp-lg .v{color:#737a88;font-weight:600}
-.nlp-tbl{width:100%;border-collapse:collapse;font-size:.82rem}
-.nlp-tbl th{color:#7b8190;text-align:left;padding:6px 8px;font-size:.71rem;letter-spacing:.3px;border-bottom:1px solid rgba(28,44,82,.16);font-weight:600}
-.nlp-tbl td{padding:7px 8px;color:#3a4154;border-bottom:1px solid rgba(28,44,82,.07)}
-.nlp-diag{background:#fffdf8;border:1px solid rgba(28,44,82,.1);border-left:3px solid #b08d57;border-radius:8px;padding:11px 16px;margin-bottom:9px}
-.nlp-diag .h{font-size:.81rem;font-weight:700;color:#1c2c52;margin-bottom:6px;letter-spacing:.5px}
-.nlp-diag ul{margin:0;padding-left:15px}
-.nlp-diag li{font-size:.84rem;color:#3a4154;line-height:1.55;margin-bottom:2px}
-.nlp-diag b{color:#1c2c52}
-.nlp-c-head{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid rgba(28,44,82,.16);margin-bottom:26px}
-.nlp-c-logo{width:120px;height:auto}
-.nlp-c-htxt{font-family:'Noto Serif KR',serif;color:#1c2c52}
-.nlp-c-htxt .t{font-size:1.05rem;font-weight:700;letter-spacing:4px}
-.nlp-c-htxt .s{font-size:.74rem;color:#a4926f;letter-spacing:2px;margin-top:2px}
-.nlp-inner2{display:flex;flex-direction:column;height:1075px}
-.nlp-comment{font-size:.97rem;line-height:2.0;color:#2f3440;white-space:pre-wrap;text-align:justify}
-.nlp-sign{margin-top:auto;padding-top:24px;text-align:right}
-.nlp-sign .d{font-size:.86rem;color:#737a88;margin-bottom:14px;letter-spacing:1px}
-.nlp-sign .b{font-family:'Noto Serif KR',serif;font-size:1.04rem;color:#1c2c52;font-weight:700;letter-spacing:1px;white-space:nowrap}
-.nlp-sign .b .seal{display:inline-block;margin-left:10px;width:46px;height:46px;border:1.5px solid rgba(176,141,87,.7);border-radius:50%;color:#b08d57;font-size:.62rem;line-height:46px;text-align:center;vertical-align:middle;letter-spacing:0}
+/* ══ 가정통신문 네이비 3쪽(A4 210×297mm) — C:/Temp/gaton/build2.py 틀 이식(2026-11-26). .nv-page 안에서만 적용 ══ */
+.nv-page{width:210mm;height:297mm;background:#fff;color:#2b2b2b;font-family:'Noto Sans KR',sans-serif;font-size:9.6pt;line-height:1.6;word-break:keep-all;letter-spacing:0;text-align:left;position:relative;overflow:hidden;box-sizing:border-box;padding:12mm 14mm 0}
+.nv-page *{box-sizing:border-box}
+.nv-body{height:266mm;overflow:hidden}
+.nv-foot{position:absolute;left:0;right:0;bottom:6.5mm;text-align:center;font-size:8px;line-height:1;color:#888;font-family:'Noto Sans KR',sans-serif}
+.nv-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid #1F3A5F;padding-bottom:8px;margin-bottom:9px}
+.nv-head img{height:36px;width:auto;display:block}
+.nv-ht .t{font-family:'Noto Serif KR',serif;font-size:17pt;font-weight:700;color:#1F3A5F;letter-spacing:1px;line-height:1.2}
+.nv-ht .s{font-size:8.4pt;color:#666;line-height:1.6}
+.nv-meta{display:flex;justify-content:space-between;font-size:9.2pt;color:#444;margin-bottom:5px}
+.nv-meta b{color:#1F3A5F;font-weight:700}
+.nv-greet{background:#f2f5f9;border-radius:6px;padding:8px 12px;margin:0 0 8px;font-size:9pt}
+.nv-h2{font-size:10.4pt;font-weight:700;color:#1F3A5F;margin:10px 0 6px;padding-left:8px;border-left:3px solid #2C4A6E;line-height:1.3}
+.nv-h2 span{font-size:8pt;color:#888;font-weight:400;margin-left:6px}
+.nv-tiles{display:flex;gap:7px;margin-bottom:8px}
+.nv-tile{flex:1;border:1px solid #dde3ec;border-radius:7px;padding:7px 4px;text-align:center}
+.nv-tile .v{font-family:'Noto Serif KR',serif;font-size:15pt;font-weight:700;color:#1F3A5F;line-height:1.15}
+.nv-tile .v small{font-size:9pt;color:#777;font-weight:400}
+.nv-tile .l{font-size:8.6pt;color:#2C4A6E;font-weight:500}
+.nv-tile .s{font-size:7.6pt;color:#888;min-height:1.2em}
+.nv-page table.nv-tbl{width:100%;border-collapse:collapse;font-size:9pt;margin:0}
+.nv-page .nv-tbl th{background:#2C4A6E;color:#fff;font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:9pt;letter-spacing:0;padding:4px 8px;text-align:left;border:0;white-space:normal;line-height:1.6}
+.nv-page .nv-tbl td{padding:5px 8px;border-bottom:1px solid #dde3ec;vertical-align:middle;color:#2b2b2b;background:transparent;font-size:9pt;white-space:normal;line-height:1.6}
+.nv-page .nv-tbl tr:hover td{background:transparent}
+.nv-page .nv-tbl .nv-num{text-align:right}
+.nv-page .nv-tbl td.nv-strong{font-weight:700;color:#1F3A5F;font-size:10.4pt}
+.nv-page .nv-tbl td.nv-muted{color:#999}
+.nv-page .nv-tbl b{color:#2b2b2b;font-weight:700}
+.nv-sub{font-size:7.8pt;color:#777;font-weight:400}
+.nv-page .nv-tbl.nv-compact td{padding:2px 8px;line-height:1.45}
+.nv-page .nv-tbl.nv-compact br{display:none}
+.nv-page .nv-tbl.nv-compact .nv-sub{margin-left:6px}
+.nv-page .nv-tbl.nv-compact td.nv-strong{font-size:9.6pt}
+.nv-grid2{display:flex;gap:8px;margin-top:8px}
+.nv-card{flex:1;border:1px solid #dde3ec;border-radius:7px;padding:7px 11px}
+.nv-ct{font-size:8.8pt;font-weight:700;color:#1F3A5F;margin-bottom:5px}
+.nv-ct span{font-weight:400;color:#999;font-size:7.6pt;margin-left:4px}
+.nv-bar{margin-bottom:6px}
+.nv-bl{display:flex;justify-content:space-between;font-size:8.2pt;color:#444}
+.nv-bl b{color:#1F3A5F;font-weight:700}
+.nv-bt{position:relative;height:7px;background:#e8edf4;border-radius:4px;margin-top:2px}
+.nv-bt div{height:100%;background:#2C4A6E;border-radius:4px}
+.nv-bt i{position:absolute;top:-2px;width:2px;height:11px;background:#c25b3a;margin-left:-1px}
+.nv-empty{font-size:8.4pt;color:#999;padding:8px 0}
+.nv-empty.box{border:1px dashed #cfd7e3;border-radius:7px;padding:10px 12px;color:#666;margin-top:8px}
+.nv-note{font-size:7.6pt;color:#888;margin-top:4px}
+.nv-rgrid{display:flex;flex-direction:column;gap:6px}
+.nv-rbox{border:1px solid #dde3ec;border-radius:6px;padding:6px 11px}
+.nv-rhead{font-weight:700;color:#1F3A5F;font-size:9.2pt;margin-bottom:1px}
+.nv-rhead span{font-weight:400;color:#666;font-size:8.4pt;margin-left:4px}
+.nv-rbox p{margin:0;font-size:9pt}
+.nv-oab{border:1px solid #dde3ec;border-radius:7px;padding:7px 11px;margin-bottom:6px}
+.nv-oh{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.nv-oh b{font-family:'Noto Serif KR',serif;color:#1F3A5F;font-size:10.4pt;font-weight:700;white-space:nowrap}
+.nv-oh span{font-size:8.4pt;color:#555;flex:1}
+.nv-oh em{font-style:normal;font-size:7.8pt;color:#2C4A6E;background:#e8edf4;border-radius:10px;padding:1px 8px;white-space:nowrap}
+.nv-rem{background:#f2f5f9;border-left:3px solid #2C4A6E;border-radius:0 5px 5px 0;padding:5px 10px;font-size:8.8pt}
+.nv-rem span{font-weight:700;color:#2C4A6E;font-size:7.8pt;margin-right:7px}
+.nv-diag{border:1px solid #dde3ec;border-radius:7px;padding:8px 12px;margin-top:4px}
+.nv-dt{font-weight:700;color:#1F3A5F;font-size:9.2pt;margin-bottom:3px}
+.nv-dt em{font-style:normal;background:#2C4A6E;color:#fff;font-size:7.4pt;font-weight:500;border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.nv-diag p{margin:0;font-size:9pt;white-space:pre-line}
+.nv-two{display:flex;gap:8px}
+.nv-two>div{flex:1;border-radius:7px;padding:8px 12px}
+.nv-ok{background:#eef2f8;border:1px solid #cdd9ea}
+.nv-chk{background:#f6f3ee;border:1px solid #e2dccf}
+.nv-page .nv-two ul{margin:0;padding-left:16px;font-size:8.8pt}
+.nv-page .nv-two li{margin:0;padding:0}
+.nv-stage{background:linear-gradient(90deg,#1F3A5F,#2C4A6E);border-radius:8px;padding:10px 16px;color:#fff;margin-bottom:6px}
+.nv-stage .sk{font-size:7.8pt;color:#c9d5e8;letter-spacing:1px}
+.nv-stage .sv{font-family:'Noto Serif KR',serif;font-size:12pt;font-weight:700;color:#fff}
+.nv-page p.nv-bodytx{margin:0;font-size:9.4pt;line-height:1.75;white-space:pre-line}
+.nv-page ol.nv-next{margin:0;padding-left:20px;font-size:9.3pt}
+.nv-page ol.nv-next li{margin:0;padding:0}
+.nv-consult{background:#eef2f8;border:1px solid #cdd9ea;border-radius:7px;padding:8px 12px;margin-top:8px}
+.nv-crow{display:flex;gap:10px;font-size:9pt;line-height:1.6;margin-top:2px}
+.nv-crow>b{flex:0 0 58px;color:#1F3A5F;font-weight:700}
+.nv-crow>div{flex:1}
+.nv-page .nv-crow ul{margin:0;padding-left:16px}
+.nv-pbar{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:8.2pt;color:#444}
+.nv-pbar .k{flex:0 0 76px}
+.nv-pbar .nv-bt{flex:1;margin-top:0}
+.nv-pbar b{flex:0 0 22px;text-align:right;color:#1F3A5F;font-weight:700}
+.nv-prow{font-size:8.6pt;line-height:1.6;margin-bottom:3px}
+.nv-prow b{color:#1F3A5F;font-weight:700;margin-right:6px}
+.nv-page p.nv-op{white-space:pre-line;margin:0;font-size:9.8pt;line-height:1.85;border:1px solid #dde3ec;border-radius:7px;padding:10px 14px;min-height:60px}
+.nv-sign{text-align:right;margin-top:10px;font-size:9pt;color:#555}
+.nv-sign .b{font-family:'Noto Serif KR',serif;font-weight:700;color:#1F3A5F;font-size:10.4pt}
+/* 한 쪽에 넘칠 때만 붙는 단계(nlNavyFit_) */
+.nv-page.nv-tight .nv-h2{margin:8px 0 5px}
+.nv-page.nv-tight .nv-greet{padding:6px 12px}
+.nv-page.nv-tight .nv-tbl td{padding:3px 8px}
+.nv-page.nv-tight .nv-bar{margin-bottom:4px}
+.nv-page.nv-tight .nv-rbox p,.nv-page.nv-tight .nv-diag p,.nv-page.nv-tight .nv-rem{line-height:1.5}
+.nv-page.nv-tight .nv-oab{padding:5px 11px;margin-bottom:5px}
+.nv-page.nv-tight p.nv-bodytx{line-height:1.62}
+.nv-page.nv-tight p.nv-op{font-size:9.4pt;line-height:1.72;padding:8px 13px}
+.nv-page.nv-tighter .nv-h2{margin:6px 0 4px}
+.nv-page.nv-tighter .nv-rbox p,.nv-page.nv-tighter .nv-diag p{font-size:8.6pt;line-height:1.45}
+.nv-page.nv-tighter .nv-rem{font-size:8.4pt}
+.nv-page.nv-tighter p.nv-bodytx{font-size:9pt;line-height:1.55}
+.nv-page.nv-tighter ol.nv-next{font-size:9pt;line-height:1.5}
+.nv-page.nv-tighter p.nv-op{font-size:9pt;line-height:1.6;padding:7px 12px}
+.nv-page.nv-tighter .nv-stage{padding:7px 16px}
+.nv-page.nv-tightest p.nv-op{font-size:8.6pt;line-height:1.5;padding:6px 11px}
+.nv-page.nv-tightest p.nv-bodytx{font-size:8.8pt;line-height:1.5}
+.nv-page.nv-tightest .nv-consult{padding:6px 12px;margin-top:6px}
+.nv-page.nv-tightest .nv-crow{font-size:8.6pt;line-height:1.45}
+.nv-page.nv-tightest .nv-rbox p,.nv-page.nv-tightest .nv-diag p,.nv-page.nv-tightest .nv-rem{font-size:8.3pt;line-height:1.4}
+/* ── 코멘트 작성 탭(2026-12-01) ── */
+.cmt-wrap{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+@media (max-width:900px){.cmt-wrap{grid-template-columns:1fr}}
+.cmt-list{max-height:72vh;overflow:auto;border:1px solid var(--border-line);border-radius:8px}
+.cmt-row{display:flex;align-items:center;gap:7px;padding:8px 10px;border-bottom:1px solid var(--border-line);cursor:pointer;font-size:.9rem}
+.cmt-row:hover{background:var(--bg-card-hover)}.cmt-row.on{background:rgba(95,198,163,.12)}
+.cmt-nm{flex:1;color:var(--cream)}
+.cmt-b{font-size:.72rem;padding:2px 7px;border-radius:10px;border:1px solid var(--border-soft);color:var(--text-muted);margin-left:3px;white-space:nowrap}
+.cmt-b.ok{color:#9fd0ad;border-color:#9fd0ad}.cmt-b.warn{color:#e0b76a;border-color:#e0b76a}.cmt-b.draft{color:#d68a8a;border-color:#d68a8a}
+.cmt-h{font-size:1.05rem;margin-bottom:6px;color:var(--cream)}
+.cmt-lbl{font-size:.8rem;color:var(--gold);margin:14px 0 6px;font-weight:700}.cmt-lbl .sub,.sub{color:var(--text-muted);font-weight:400}
+.cmt-auto{background:var(--bg-dark);border:1px solid var(--border-line);border-radius:8px;padding:10px 12px;color:var(--cream);font-size:.9rem;line-height:1.7}
+.cmt-grp{margin-bottom:8px}.cmt-gl{font-size:.75rem;color:var(--text-muted);margin-bottom:4px}
+.cmt-ck{display:inline-flex;align-items:center;gap:5px;margin:0 6px 6px 0;padding:5px 9px;border:1px solid var(--border-line);border-radius:16px;font-size:.84rem;color:var(--cream);cursor:pointer}
+.cmt-ck input{accent-color:#5fc6a3}.cmt-obs{color:var(--gold);font-size:.7rem}
+.cmt-area.big{min-height:120px}
+.cmt-warn{color:#e0b76a;font-size:.82rem;margin-top:6px}
+.cmt-prev{display:inline-block;transform:scale(.62);transform-origin:top left;height:calc(148.5mm * .62);width:calc(105mm * .62);margin-bottom:4px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.cmt-act{margin-top:12px;display:flex;gap:10px;align-items:center}
+.cmt-save{background:var(--gold);color:var(--bg-dark);font-weight:700;border:none}
+.cmt-mini{font-size:.75rem;padding:3px 9px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -319,9 +386,9 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
 <div id="main" class="hide">
   <div class="tabs">
     <button class="tab on" id="tabList" onclick="switchTab('list')">제출 목록</button>
-    <button class="tab" id="tabReport" onclick="switchTab('report')">학생별 개별 리포트</button>
+    <button class="tab" id="tabCmt" onclick="switchTab('cmt')">코멘트 작성</button>
     <button class="tab" id="tabSms" onclick="switchTab('sms')">문자 발송</button>
-    <button class="tab" id="tabNl" onclick="switchTab('nl')">가정통신문 작성</button>
+    <button class="tab" id="tabNl" onclick="switchTab('nl')">가정통신문</button>
   </div>
 
   <!-- 제출 목록 -->
@@ -344,27 +411,25 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
     </div>
   </div>
 
-  <!-- 학생별 개별 리포트 -->
-  <div id="reportPane" style="display:none">
+  <!-- 코멘트 작성(2026-12-01): 조교가 주차별로 학생 코멘트를 쓰고 카드로 인쇄 -->
+  <div id="cmtPane" style="display:none">
     <div class="section">
-      <div class="section-title">학생별 개별 리포트</div>
-      <div class="rep-toolbar" id="repCourseBar"></div>
-      <div class="rep-toolbar">
-        <button class="rfbtn on" data-rf="all" onclick="repFilter('all',this)">전체</button>
-        <button class="rfbtn" data-rf="multi" onclick="repFilter('multi',this)">다주차</button>
-        <button class="rfbtn" data-rf="상승" onclick="repFilter('상승',this)">상승</button>
-        <button class="rfbtn" data-rf="하락" onclick="repFilter('하락',this)">하락</button>
-        <select class="rep-week-sel" id="repWeekSel" onchange="repWeek(this.value)"><option value="latest">코멘트: 최근 주차</option></select>
-        <button class="rfbtn pdf" id="repAllPdf" onclick="printAllReports()">전체 PDF 저장</button>
-        <button class="rfbtn pdf" id="nlAllBtn" onclick="printNewsletterAll()" style="border-color:#9fd0ad;color:#9fd0ad">가정통신문 일괄 PDF</button>
-        <label class="rfbtn" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px" title="켜면 PDF가 밝은 아이보리×딥그린(인쇄용)으로 나옵니다">
-          <input type="checkbox" id="pdfLightChk" onchange="setPdfLight(this.checked)" style="accent-color:#5fc6a3"> 🖨 인쇄용(밝게)</label>
-        <input class="rep-search" id="repSearch" placeholder="이름 검색" oninput="repSearchFn(this.value)">
+      <div class="section-title">코멘트 작성 <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem">(제출 기록으로 자동 문구 → 체크 → 직접 쓰기 → 저장 → 카드 인쇄)</span></div>
+      <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
+        <select id="cmtCourse" onchange="CMT_UI.onCourse()" style="min-width:200px"></select>
+        <select id="cmtWeek" onchange="CMT_UI.onWeek()" style="min-width:240px"></select>
+        <label style="font-size:0.82rem;color:var(--text-muted)">쓰는 사람 <input id="cmtBy" placeholder="조교 이름" style="width:110px;padding:6px 9px"></label>
+        <button class="ghost" onclick="CMT_UI.reload()">새로고침</button>
+        <button class="ghost" onclick="CMT_UI.printAll(true)">전체 선택</button>
+        <button class="ghost" onclick="CMT_UI.printAll(false)">선택 해제</button>
+        <button onclick="CMT_UI.print()" style="background:var(--gold);color:var(--bg-dark);font-weight:700;border:none">선택 학생 카드 인쇄(4명/쪽)</button>
+        <button class="ghost" onclick="CMT_UI.hwpx()">한글 파일로 내려받기</button>
       </div>
-      <div id="repNote" style="color:var(--text-muted);font-size:0.8rem;margin-bottom:18px"></div>
-      <div id="reportRoot"><div class="empty">데이터를 불러오는 중...</div></div>
+      <div id="cmtMsg" style="margin-top:8px;font-size:0.82rem;color:var(--text-muted)"></div>
     </div>
+    <div class="section"><div class="cmt-wrap"><div id="cmtList" class="cmt-list"><div class="empty">불러오는 중...</div></div><div id="cmtEdit"></div></div></div>
   </div>
+
 
   <!-- 문자 발송 -->
   <div id="smsPane" style="display:none">
@@ -415,6 +480,14 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
 
   <!-- 가정통신문 작성 -->
   <div id="nlPane" style="display:none">
+    <div class="section" style="padding-bottom:14px">
+      <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="rfbtn on" id="nlViewWrite" onclick="nlView('write')">가정통신문 작성(학생 한 명)</button>
+        <button class="rfbtn" id="nlViewReport" onclick="nlView('report')">학생 리포트 카드(전체)</button>
+        <span style="font-size:0.78rem;color:var(--text-muted)">리포트 카드에서 그래프, 통합 코멘트, 가정통신문용 한마디, PDF를 볼 수 있습니다.</span>
+      </div>
+    </div>
+    <div id="nlWriteView">
     <div class="section">
       <div class="section-title">학생 선택</div>
       <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
@@ -446,7 +519,7 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
         <div id="nlChecklist"></div>
       </div>
       <div class="section">
-        <div class="section-title">종합 코멘트 <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem">(2페이지에 단독으로 들어갑니다 · 한 쪽을 넘지 않게 글자 수가 제한됩니다)</span></div>
+        <div class="section-title">종합 코멘트 <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem">(3쪽 처방 아래 테두리 상자에 들어갑니다, 길면 글자를 조금 줄여 한 쪽에 맞춥니다)</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center" class="no-print">
           <button class="cmt-btn" onclick="nlAssemble()">체크 항목으로 초안 다시 만들기</button>
           <button class="cmt-btn" onclick="document.getElementById('nlComment').value='';nlCount()">비우기</button>
@@ -457,18 +530,16 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
         <textarea id="nlComment" class="cmt-area" style="min-height:220px" placeholder="관찰 문장을 체크하면 여기에 초안이 만들어집니다." oninput="nlCount()"></textarea>
       </div>
       <div class="section">
-        <div class="section-title">리포트 텍스트 <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem">(학생 선택 시 데이터로 자동 초안 — 그대로 두거나 다듬어 쓰세요. 1~3면에 반영)</span></div>
+        <div class="section-title">리포트 텍스트 <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem">(학생 선택 시 데이터로 자동 초안 — 그대로 두거나 다듬어 쓰세요. 1~3쪽에 반영)</span></div>
         <div style="display:grid;grid-template-columns:1fr;gap:12px">
-          <div><div style="font-size:0.82rem;color:#cbb88a;margin-bottom:5px">학습 단계 <span style="color:var(--text-muted)">(3면)</span></div>
+          <div><div style="font-size:0.82rem;color:#cbb88a;margin-bottom:5px">학습 단계 <span style="color:var(--text-muted)">(3쪽)</span></div>
             <input id="nlTag" class="cmt-area" style="width:100%;min-height:0;padding:9px 12px" placeholder="예: 성실한 수행을 바탕으로 판단 기준을 다듬는 단계"></div>
-          <div><div style="font-size:0.82rem;color:#cbb88a;margin-bottom:5px">데이터로 본 학습 특징 <span style="color:var(--text-muted)">(3면)</span></div>
+          <div><div style="font-size:0.82rem;color:#cbb88a;margin-bottom:5px">데이터로 본 학습 특징 <span style="color:var(--text-muted)">(3쪽)</span></div>
             <textarea id="nlFeat" class="cmt-area" style="min-height:90px"></textarea></div>
-          <div><div style="font-size:0.82rem;color:#cbb88a;margin-bottom:5px">다음 과제에서 신경 쓸 순서 <span style="color:var(--text-muted)">(3면 · 한 줄에 한 항목)</span></div>
+          <div><div style="font-size:0.82rem;color:#cbb88a;margin-bottom:5px">앞으로 공부할 때 신경 쓸 순서 <span style="color:var(--text-muted)">(3쪽, 한 줄에 한 항목)</span></div>
             <textarea id="nlPresc" class="cmt-area" style="min-height:90px"></textarea></div>
-          <div><div style="font-size:0.82rem;color:#cbb88a;margin-bottom:5px">가정 관찰 포인트 <span style="color:var(--text-muted)">(3면)</span></div>
-            <textarea id="nlObs" class="cmt-area" style="min-height:80px"></textarea></div>
           <div style="border-top:1px solid var(--border-line);padding-top:12px">
-            <div style="font-size:0.82rem;color:#8fb0c9;font-weight:700;margin-bottom:8px">학습 상담과 목표 <span style="color:var(--text-muted);font-weight:400">(3면 · 이번 상담 반영 · 학생별 자동 저장)</span></div>
+            <div style="font-size:0.82rem;color:#8fb0c9;font-weight:700;margin-bottom:8px">학습 상담과 목표 <span style="color:var(--text-muted);font-weight:400">(3쪽, 이번 상담 반영, 학생별 자동 저장)</span></div>
             <div style="font-size:0.78rem;color:#cbb88a;margin-bottom:4px">현황</div>
             <textarea id="nlCurr" class="cmt-area" style="min-height:46px" placeholder="예: 내신 2등급, 최저 3합 6(영어·국어·탐구) → 국어 2등급 이상 확보 필요" oninput="nlSaveConsult()"></textarea>
             <div style="font-size:0.78rem;color:#cbb88a;margin:8px 0 4px">목표</div>
@@ -480,7 +551,7 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
         <div style="font-size:0.78rem;color:var(--text-muted);margin-top:8px">※ 지표, 그래프, 반 평균, 오답 상세, 공통 경향, 회차 점검은 제출 데이터에서 자동 생성됩니다. 위 칸과 종합 의견만 다듬으시면 됩니다.</div>
       </div>
       <div class="section">
-        <div class="section-title">가정통신문 PDF <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem">(4면: 데이터 리포트 · 오답 분석 · 성향·해석·처방 · 종합 의견)</span></div>
+        <div class="section-title">가정통신문 PDF <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem">(3쪽: 데이터 리포트, 오답 분석과 회차 점검, 학습 해석과 처방과 종합 의견)</span></div>
         <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
           <button onclick="nlOpenEditor()" style="background:var(--gold);color:var(--bg-dark);font-weight:700;border:none">가정통신문 편집·인쇄 창 열기</button>
           <button onclick="nlMakePdf()" style="background:transparent;color:var(--text-secondary);border:1px solid var(--border-line)">빠른 PDF(편집 없이)</button>
@@ -489,6 +560,28 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
         <div style="font-size:0.76rem;color:var(--text-muted);margin-top:7px">※ "편집·인쇄 창"에서 문장을 직접 고치고 <b style="color:var(--gold)">편집 저장</b>을 누르면 서버에 저장되어 다음에 열어도 유지됩니다. 인쇄/PDF도 그 창에서 하세요.</div>
       </div>
     </div>
+      </div>
+    <!-- 학생 리포트 카드(옛 「학생별 개별 리포트」 탭, 2026-12-01 가정통신문 탭으로 합침) -->
+  <div id="reportPane" style="display:none">
+    <div class="section">
+      <div class="section-title">학생별 개별 리포트</div>
+      <div class="rep-toolbar" id="repCourseBar"></div>
+      <div class="rep-toolbar">
+        <button class="rfbtn on" data-rf="all" onclick="repFilter('all',this)">전체</button>
+        <button class="rfbtn" data-rf="multi" onclick="repFilter('multi',this)">다주차</button>
+        <button class="rfbtn" data-rf="상승" onclick="repFilter('상승',this)">상승</button>
+        <button class="rfbtn" data-rf="하락" onclick="repFilter('하락',this)">하락</button>
+        <select class="rep-week-sel" id="repWeekSel" onchange="repWeek(this.value)"><option value="latest">코멘트: 최근 주차</option></select>
+        <button class="rfbtn pdf" id="repAllPdf" onclick="printAllReports()">전체 PDF 저장</button>
+        <button class="rfbtn pdf" id="nlAllBtn" onclick="printNewsletterAll()" style="border-color:#9fd0ad;color:#9fd0ad">가정통신문 일괄 PDF</button>
+        <label class="rfbtn" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px" title="켜면 PDF가 밝은 아이보리×딥그린(인쇄용)으로 나옵니다">
+          <input type="checkbox" id="pdfLightChk" onchange="setPdfLight(this.checked)" style="accent-color:#5fc6a3"> 🖨 인쇄용(밝게)</label>
+        <input class="rep-search" id="repSearch" placeholder="이름 검색" oninput="repSearchFn(this.value)">
+      </div>
+      <div id="repNote" style="color:var(--text-muted);font-size:0.8rem;margin-bottom:18px"></div>
+      <div id="reportRoot"><div class="empty">데이터를 불러오는 중...</div></div>
+    </div>
+  </div>
   </div>
 </div>
 </div>
@@ -500,6 +593,11 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
 
 <script src="config.js"></script>
 <script src="data/courses.js?v=20260805c"></script>
+<script src="js/cmt-compose.js?v=20261201"></script>
+<script src="js/cmt-card.js?v=20261201"></script>
+<script src="js/cmt-hwpx.js?v=20261201"></script>
+<script src="js/cmt-tab.js?v=20261201"></script>
+<script src="js/cmt-obs.js?v=20261201"></script>
 <script>
 let SCRIPT_URL=null, BRAND='오름 국어 연구소', TEACHER='가경T', LOGO_URL='', LOGO_NAVY_URL='';
 const COURSES = window.COURSE_LIST || [];
@@ -525,6 +623,7 @@ const NL_CONSULT_SEED = {
     plan:"국어 공부 방법 재설정 — 지문 이해·풀이 루틴 점검\n화작 실수 유형 정리 후 반복 훈련으로 실수 최소화" }
 };
 let ALL_DATA = [];
+window.CMT_ENV = { url: function(){ return SCRIPT_URL; }, courses: function(){ return COURSES; }, data: function(){ return ALL_DATA; } };   // 코멘트 작성 탭(js/cmt-tab.js)용
 
 function loadConfig(){
   return new Promise(resolve=>{
@@ -755,15 +854,17 @@ document.addEventListener('input',e=>{
 });
 
 function switchTab(t){
-  const panes={list:'listPane',report:'reportPane',sms:'smsPane',nl:'nlPane'};
+  if(t==='report'){ t='nl'; setTimeout(function(){ nlView('report'); },0); }   // 옛 리포트 탭 → 가정통신문 탭의 리포트 카드 화면
+  const panes={list:'listPane',cmt:'cmtPane',sms:'smsPane',nl:'nlPane'};
   Object.keys(panes).forEach(k=>{ const el=document.getElementById(panes[k]); if(el) el.style.display=(k===t)?'':'none'; });
   document.getElementById('tabList').classList.toggle('on',t==='list');
-  document.getElementById('tabReport').classList.toggle('on',t==='report');
+  const tc=document.getElementById('tabCmt'); if(tc) tc.classList.toggle('on',t==='cmt');
   const ts=document.getElementById('tabSms'); if(ts) ts.classList.toggle('on',t==='sms');
   const tn=document.getElementById('tabNl'); if(tn) tn.classList.toggle('on',t==='nl');
   if(t==='sms') smsInit();
   if(t==='nl') nlInit();
-  if(t==='report' && REP._dirty) renderReports();
+  if(t==='cmt' && window.CMT_UI) CMT_UI.init();
+  if(t==='nl' && repVisible_() && REP._dirty) renderReports();
 }
 
 // ════════════════════════ 가정통신문 작성 ════════════════════════
@@ -785,7 +886,7 @@ function nlCidFor_(name){   // 학생의 실제 courseId(필터가 '전체'여�
   var m=nlFindMaster(name); if(m&&m.courseId) return String(m.courseId);
   var r=(SMS.roster||[]).find(function(x){return normNameR(x.name)===normNameR(name);}); return r?String(r.courseId):'';
 }
-function nlCurWeek_(){ try{ var m=nlFindMaster(NLW.student); return m&&m.n?String(m.n):''; }catch(e){ return ''; } }
+function nlCurWeek_(){ try{ var m=nlFindMaster(NLW.student); var pw=m&&m.perWeek&&m.perWeek[m.perWeek.length-1]; return pw&&pw.week?String(pw.week):''; }catch(e){ return ''; } }   // 실제 주차 번호(예전엔 제출 횟수 m.n을 넣던 버그)
 function obsBuildKeymap_(){
   OBSKEY={idToKey:{}, keyToId:{}, metaByKey:{}};
   if(!NLW.dict) return;
@@ -798,7 +899,8 @@ function obsLoad_(cb, force){
   if(!SCRIPT_URL||SCRIPT_URL.includes('PASTE_YOUR')){ OBS.loaded=true; cb&&cb(); return; }
   hwFetch(SCRIPT_URL+'?action=observchecks&t='+Date.now()).then(function(r){return r.json();}).then(function(d){
     OBS.rows=Array.isArray(d)?d:[]; OBS.byStu={};
-    OBS.rows.forEach(function(r){ var k=obsStuKey_(r.courseId,r.name); (OBS.byStu[k]=OBS.byStu[k]||{})[r.key]={kw:r.kw,cat:r.cat,week:r.week,ts:r.ts}; });
+    OBS.rows.forEach(function(r){ var k=obsStuKey_(r.courseId,r.name), b=(OBS.byStu[k]=OBS.byStu[k]||{}), o=b[r.key]||(b[r.key]={kw:r.kw,cat:r.cat,week:r.week,ts:r.ts,weeks:[]});
+      if(r.week!==''&&r.week!=null&&o.weeks.indexOf(String(r.week))<0) o.weeks.push(String(r.week)); if(String(r.ts||'')>=String(o.ts||'')){ o.ts=r.ts; o.week=r.week; } });   // 2026-12-01 코멘트 탭: 같은 문장이 여러 주차에 체크될 수 있음
     OBS.loaded=true; OBS.at=Date.now(); cb&&cb();
   }).catch(function(){ OBS.loaded=true; cb&&cb(); });
 }
@@ -812,6 +914,8 @@ function obsWhen_(id){   // 서버 저장돼 있으면 '추가 시점' 배지 �
   var key=OBSKEY.idToKey[id]; if(!key) return '';
   var rec=obsSavedFor_(NLW.student)[key]; if(!rec) return '';
   if(rec.ts==='(방금)') return '방금';
+  var fl=nlObsFlow_(NLW.student)[key], KL={steady:' 꾸준',new:' 최근',faded:' 예전',once:' 한 번'};
+  if(rec.weeks&&rec.weeks.length) return rec.weeks.slice().sort(function(a,b){return a-b;}).join(', ')+'주'+(fl&&KL[fl]?KL[fl]:'');
   if(rec.week) return rec.week+'주';
   var dm=String(rec.ts||'').match(/(\d{4})-(\d{2})-(\d{2})/); return dm?((+dm[2])+'/'+(+dm[3])):'저장';
 }
@@ -948,28 +1052,15 @@ function nlRenderData(){
   if(!lines.length){ box.innerHTML='<div class="empty" style="font-size:0.85rem">제출·성향 데이터가 없어 자료 요약은 생략됩니다(관찰 문장만으로 작성).</div>'; return; }
   box.innerHTML='<div class="nl-chips">'+lines.map(l=>'<label class="nl-dchip"><input type="checkbox" '+(NLW.data[l.id]?'checked':'')+' onchange="NLW.data[\''+l.id+'\']=this.checked"> '+esc(l.t)+'</label>').join('')+'</div>';
 }
-// ── PDF 1면용: 학습 성향 진단·상담 보충 블록(6축 그래프 + 상담 요약). 프로필 없으면 빈 문자열 ──
-function nlProfileBlock_(name, bare){
-  var p=gatonFor_(name); if(!p) return '';
-  var AXO=['자료 장악','사고 적용','조건 변별','오답 메타인지','시간 운영','정서 회복'];
-  var bars='';
-  if(p.six){ AXO.forEach(function(k){ var v=p.six[k]; if(v==null) return; var col=v>=67?'#1c2c52':(v>=40?'#b08d57':'#c0563f');
-    bars+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><div style="width:80px;font-size:.73rem;color:#3a4154;flex:none">'+esc(k)+'</div><div style="flex:1;height:8px;background:#eee7d6;border-radius:4px;overflow:hidden"><div style="height:100%;width:'+v+'%;background:'+col+';border-radius:4px"></div></div><div style="width:24px;text-align:right;font-size:.73rem;font-weight:700;color:#1c2c52;flex:none">'+v+'</div></div>'; }); }
-  var rows=''; var addR=function(k,v){ if(v) rows+='<div style="font-size:.79rem;line-height:1.62;margin-bottom:3px"><span style="color:#2c4a6e;font-weight:700">'+k+'</span>　'+esc(v)+'</div>'; };
-  // 학부모용: 부정 표현(부족·낮음·미흡·수치)을 걸러 긍정·중립 신호만 노출, '~형' 유형 낙인은 생략
-  var softSummer=function(s){ if(!s) return ''; return String(s).split(/[,，]/).map(function(x){return x.trim();}).filter(function(x){ return x && !/부족|낮음|낮은|약함|약한|미흡|부진|못함|안됨|미응답|없음|미상|해당\s*없|\(\s*\d/.test(x); }).join(', '); };
-  addR('강점',(p.strong||[]).join(', ')); addR('확인할 점',(p.weak||[]).join(', '));
-  addR('여름 진단',softSummer(p.summer));
-  addR('취약 영역',p.weakAreas); addR('본인 목표',p.goal?('“'+p.goal+'”'):'');
-  if(!bars && !rows) return '';
-  return '<div style="margin-top:2px"><div class="nlp-sec-t" style="margin-bottom:7px">학습 성향 진단 · 상담 <span style="font-weight:400;color:#9a958a;font-size:.76rem">— 성향 6축 진단과 대면 상담 종합</span></div>'
-    +'<div class="nlp-grid2" style="margin-bottom:9px"><div class="nlp-card" style="padding:11px 14px">'+(bars||'<div style="font-size:.78rem;color:#9a958a;padding:14px 0;text-align:center">6축 성향 진단 미응답</div>')+'</div>'
-    +'<div class="nlp-card" style="padding:11px 14px">'+(rows||'<div style="font-size:.78rem;color:#9a958a;padding:14px 0;text-align:center">상담 요약 없음</div>')+'</div></div></div>';
-}
 function nlBuildSent(){
   NLW._sent={};
-  (NLW.dict.cards||[]).forEach((c,i)=>{ NLW._sent['card:'+i]={short:c.short,long:c.long,flow:c.flow,theme:c.theme||('card:'+i),remedy:''}; });
-  (NLW.dict.categories||[]).forEach((cat,ci)=>cat.subs.forEach((sub,si)=>sub.items.forEach((it,ii)=>{ NLW._sent['k:'+ci+'.'+si+'.'+ii]={short:it.short,long:it.long,flow:it.flow,theme:it.theme||it.kw,remedy:it.remedy}; })));
+  var CATN={'수업 중 관찰':'수업','숙제 검사':'숙제','조교 관찰':'조교'}, byTheme={};
+  (NLW.dict.categories||[]).forEach((cat,ci)=>cat.subs.forEach((sub,si)=>sub.items.forEach((it,ii)=>{
+    var e={short:it.short,long:it.long,flow:it.flow,theme:it.theme||it.kw,remedy:it.remedy,kw:it.kw,cat:CATN[cat.cat]||'수업',sub:sub.sub};
+    NLW._sent['k:'+ci+'.'+si+'.'+ii]=e; if(!byTheme[e.theme]) byTheme[e.theme]=e; })));
+  // 문장카드: 같은 주제의 체크 항목과 묶음(분류, 요지)을 공유하고 문장은 카드 것을 쓴다
+  (NLW.dict.cards||[]).forEach((c,i)=>{ var t=c.theme||('card:'+i), m=byTheme[t]||{};
+    NLW._sent['card:'+i]={short:c.short,long:c.long,flow:c.flow,theme:t,remedy:'',kw:m.kw||c.name,cat:m.cat||'수업',sub:m.sub||''}; });
 }
 function nlRenderCards(){
   const box=document.getElementById('nlCards'); if(!box||!NLW.dict) return;
@@ -1022,17 +1113,163 @@ function nlCheckedOrdered_(){
   return out;
 }
 // 체크 항목으로 조립된 코멘트 텍스트만 반환(길이 사전 계산·텍스트영역 갱신 공용)
+// ── 종합 코멘트 조립기(유기적 연결판) ──────────────────────────────
+// 체크 항목을 수업 / 숙제 / 수업 밖(조교) / 보완 네 덩어리로 묶어 덩어리마다 한 문단.
+// 문단 안: 하위 묶음이 바뀔 때 상황어(설명을 들을 때는, 필기를 보면…)로, 같은 묶음 안에서는 이음말로 잇는다.
+// 해석은 항목마다 붙이지 않고 문단마다 한 번(요지 두 개를 묶은 한 문장). 긴 문장이면 문단 첫 항목의 통찰 두 문장만 더한다.
+// 끝은 가장 두드러진 강점과 보완 지점을 이은 한 문장.
+var NL_GIST = {
+ '앞자리':'수업을 가까이에서 붙잡으려는 의지','늘 같은 자리(앞자리)':'자기만의 학습 루틴','책상 정리':'공부를 시작하는 준비성','교재 필기구 준비':'빠른 수업 진입',
+ '시작 전 착석':'흔들리지 않는 자기 리듬','뒷자리 집중 잘함':'겉으로 드러나지 않는 몰입','고개끄덕':'이해의 흐름을 따라오는 힘','눈맞춤':'수업과의 연결감',
+ '대답':'수업에 참여하는 힘','작은 반응':'조용한 참여','틀려도 대답':'생각을 꺼내는 용기','질문 자주':'모르는 것을 넘기지 않는 태도',
+ '질문 적은데 표정 좋음':'안으로 따라오는 집중력','농담 반응':'수업 분위기를 받아들이는 유연함','필기 꼼꼼':'수업을 자기 자료로 바꾸는 힘','필요한 것만 골라 필기':'핵심을 고르는 눈',
+ '형광펜 잘씀':'중요도를 가리려는 습관','메모 잘 함':'읽으며 생각을 남기는 습관','선지 근거 표시':'근거로 판단하려는 태도','틀린 문제 체크함':'다시 볼 문제를 스스로 가리는 습관',
+ '필기는 적은데 집중은 함':'듣고 이해하는 힘','처음부터 끝까지 집중함':'학습 지구력','초반만 집중':'빠른 몰입','후반부에 집중':'갈수록 깊어지는 몰입',
+ '집중이 오락가락':'다시 돌아오는 회복력','졸려도 버팀':'끝까지 버티는 의지','어려운 내용에서 눈빛이 살아남':'어려운 내용에 반응하는 지적 호기심','문제 풀이 때 집중도가 높음':'실전에서 몰입하는 힘',
+ '숙제를 늘 해옴':'기본 약속을 지키는 성실함','숙제 완수율이 높음':'꾸준함','양이 많아도 끝까지 함':'부담을 견디는 끈기','틀려도 빈칸 없이 풀어옴':'끝까지 부딪히는 태도',
+ '일부 미완성이지만 해온 흔적이 있음':'닿는 데까지 해 보려는 마음','밀린 숙제를 회복함':'늦어도 만회하는 힘','채점을 정확히 해옴':'자기 상태를 정직하게 마주하는 태도','틀린 문제를 표시함':'약점을 숨기지 않는 태도',
+ '오답 이유를 적음':'자기 사고를 돌아보는 힘','해설을 읽은 흔적이 있음':'틀린 문제를 그냥 두지 않는 태도','다시 풀어온 흔적이 있음':'한 번에 멈추지 않는 끈기','틀린 문제를 질문함':'약점을 해결하려는 적극성',
+ '맞힌 문제도 근거를 확인함':'논리로 확인하는 습관','지문에 밑줄이 있음':'읽으며 중심을 잡으려는 태도','보기 조건을 표시함':'조건을 놓치지 않으려는 습관','독서 지문 구조 표시가 있음':'글의 뼈대를 보려는 눈',
+ '문법 문제에 개념 표시가 있음':'개념과 문제를 잇는 힘','해설을 베끼지 않고 자기 말로 씀':'배운 것을 자기 말로 바꾸는 힘','인사를 잘함':'밝은 기본 태도','조용히 들어와 준비함':'안정적인 자기 리듬',
+ '늦게 와도 바로 수업 준비함':'흐름을 따라잡으려는 태도','수업 후 질문하고 감':'배운 것을 남기려는 태도','수업 후 바로 정리함':'마무리 습관','출결이 안정적임':'흔들리지 않는 학습 루틴',
+ '자습실에서 조용히 공부함':'혼자 공부하는 힘','오래 앉아 있음':'학습 체력','쉬는 시간에도 문제를 봄':'목표 의식','친구와 이야기하다가도 다시 돌아옴':'자기 자리로 돌아오는 힘',
+ '질문하러 자주 옴':'도움을 활용할 줄 아는 태도','조교 피드백을 잘 들음':'피드백을 받아들이는 열린 자세','한 번 말하면 바로 고침':'빠른 수정 속도'
+};
+// 보완 항목: 문단 「다만」에 들어갈 문장과 앞으로 챙길 지점(명사구)
+var NL_GROW = {
+ '자리에 따라 집중 다름':['자리와 환경에 따라 집중에 차이가 있어, 집중이 잘되는 자리를 함께 찾아 가려 합니다.','집중이 잘되는 자리와 환경'],
+ '숙제를 몰아서 함':['과제를 몰아서 하는 편이라, 나누어 하는 습관이 붙으면 훨씬 안정적일 것입니다.','과제를 나누어 하는 습관'],
+ '숙제 편차가 큼':['주마다 과제의 완성도에 차이가 있어, 고르게 해내는 흐름을 만드는 것이 다음 과제입니다.','고르게 해내는 과제 흐름'],
+ '같은 유형을 반복해서 틀림':['같은 유형에서 반복되는 실수가 있어, 그 유형을 집중해서 짚어 주려 합니다.','반복되는 유형을 바로잡는 일'],
+ '답만 적어옴':['정답은 잘 찾지만 풀이 과정을 남기는 습관은 조금 더 필요해 보입니다.','풀이 과정을 남기는 습관'],
+ '풀이 흔적은 적지만 정답률 높음':['정답률은 높지만 풀이 흔적이 적어, 감각을 근거로 옮겨 적는 연습을 더하려 합니다.','감각을 근거로 옮겨 적는 연습'],
+ '짧게 집중하고 자주 움직임':['짧게 집중하고 자주 움직이는 편이라, 집중을 길게 이어 가는 연습이 필요해 보입니다.','집중을 길게 이어 가는 연습'],
+ '반복 안내가 필요함':['같은 안내를 몇 번 반복해야 할 때가 있어, 습관으로 굳을 때까지 함께 챙기려 합니다.','안내를 습관으로 굳히는 일']
+};
+// 하위 묶음별 상황어(문단 안에서 묶음이 바뀔 때 문장 앞에)
+var NL_SUBLEAD = {'자리와 태도':'수업에 들어서는 모습부터','수업 반응':'설명을 들을 때는','필기와 사고 흔적':'필기를 보면','집중력과 에너지':'수업 시간 내내',
+ '과제 수행':'과제를 보면','채점과 오답 태도':'채점과 오답을 할 때는','풀이의 질':'풀이를 보면','입퇴실 태도':'교실을 오가는 모습에서도','자습실·대기 시간':'자습실과 대기 시간에도'};
+var NL_SAME = ['또한','여기에 더해','그리고'];
+function nlJong_(w){ var c=(w||'').trim().slice(-1).charCodeAt(0); if(c<0xAC00||c>0xD7A3) return false; return (c-0xAC00)%28!==0; }
+function nlJ_(w,a,b){ return w+(nlJong_(w)?a:b); }                  // nlJ_('끈기','과','와')
+function nlHash_(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } h^=h>>>13; h=Math.imul(h,0x5bd1e995); h^=h>>>15; return h>>>0; }
+function nlPick_(arr,seed){ return arr[seed%arr.length]; }
+function nlStrip_(t,name){ // 문장 앞 「ㅇㅇ 학생은」 떼기
+  return String(t||'').replace(/ㅇㅇ/g,name).replace(new RegExp('^\\s*'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*학생은\\s*'),'').trim();
+}
+function nlSents_(t){ return String(t||'').split(/(?<=[.!?])\s+/).filter(Boolean); }
+// items: [{cat:'수업'|'숙제'|'조교', sub, kw, flow, long, remedy}] (체크 순서), name, long(bool), ctx {course:'수능반' 등, subj:'수능' 등}
+// 문체(가경T 2026-11-26 손질본 기준): 처음만 「ㅇㅇㅇ 학생」(성과 이름), 그 뒤는 「ㅇㅇ 학생」, 「ㅇㅇ이」(받침 있으면). 학부모님께 말하듯 문단을 연다.
+// 강점 문단은 강점을 잇는 맺음으로 끝내고, 보완은 따로 한 문단(결과 쪽 맺음).
+function nlCompose_(items, name, long, ctx){
+  name = name || 'ㅇㅇ'; ctx = ctx || {}; var seed = nlHash_(name);
+  var nick = name.length >= 3 ? name.slice(1) : name;               // 성 뺀 이름
+  var nickI = nick + (nlJong_(nick) ? '이' : '');                    // 받침 있으면 +이
+  var groups = {'수업':[], '숙제':[], '조교':[]}, grow = [];
+  items.forEach(function(it){ if(NL_GROW[it.kw]) grow.push(it); else (groups[it.cat]||groups['수업']).push(it); });
+  var paras = [], gistsAll = [];
+  function ro_(w){ var c=(w||'').trim().slice(-1).charCodeAt(0); if(c<0xAC00||c>0xD7A3) return w+'로'; var j=(c-0xAC00)%28; return w+((j===0||j===8)?'로':'으로'); }
+  var MEANING = [
+    function(a,b){ return nlJ_(a,'이','가')+' '+ro_(b)+' 이어지고 있다는 점이 반갑습니다.'; },
+    function(a,b){ return a+'에서 시작해 '+b+'까지 닿아 있는 모습입니다.'; },
+    function(a,b){ return nlJ_(a,'과','와')+' '+nlJ_(b,'이','가')+' 따로 놀지 않고 하나로 이어져 있습니다.'; }
+  ];
+  var SUBLEAD = {'자리와 태도':'수업에 들어서는 모습부터','수업 반응':'설명을 들을 때는','필기와 사고 흔적':'그리고 '+nickI+'의 과제장 필기를 보면','집중력과 에너지':'수업 시간 내내',
+   '과제 수행':'과제를 보면','채점과 오답 태도':'채점과 오답을 할 때는','풀이의 질':'그리고 '+nickI+'의 풀이를 보면','입퇴실 태도':'교실을 오가는 모습에서도','자습실·대기 시간':'자습실과 대기 시간에도'};
+  function para(list, opener){
+    if(!list.length) return [];
+    var out = [], prevSub = null, k = 0;
+    list.forEach(function(it, i){
+      var s = nlStrip_(it.flow, name), lead;
+      if(i === 0){ lead = opener; var w0 = (s.match(/^(수업|과제|숙제)/)||[])[1];
+        if(w0) lead = lead.replace(new RegExp('\s*'+w0+'(에서(도)?| 시간에)$'), '').trim(); }
+      else if(it.sub !== prevSub){ lead = SUBLEAD[it.sub] || ''; }
+      else { lead = NL_SAME[(seed + k++) % NL_SAME.length]; }
+      out.push((lead ? lead + ' ' : '') + s);
+      if(i === 0 && long && it.long){                        // 긴 문장: 문단 첫 항목의 통찰 두 문장만
+        var ls = nlSents_(String(it.long).replace(/ㅇㅇ/g, name));
+        if(ls.length >= 3){
+          var a = ls[1], b = ls[2]; // 국어 일반론 앞 '아시다시피'는 쓰지 않음(11/28 조교 피드백, 가경T 결정)
+          if(it.sub === '과제 수행' && ctx.course){            // 반 맥락은 첫 통찰에 이어 붙임(가경T 손질본)
+            out._ctx = 1;
+            var c = '현재 '+ctx.course+' 과제의 양이 적지 않음에도 불구하고 이를 지속적으로 잘 해낸다는 것은 아이가 '+(ctx.subj ? ctx.subj+' ' : '')+'학습을 해나가는 근력이 충분하다는 것으로 해석할 수도 있습니다.';
+            a = /입니다\.$/.test(a) ? a.replace(/입니다\.$/, '이고 ') + c : a + ' ' + c;
+          }
+          out.push(a, b);
+        }
+      }
+      if(it.sub === '과제 수행' && ctx.course && !out._ctx){   // 짧은 문장일 때 반 맥락 한 문장
+        out._ctx = 1;
+        out.push('현재 '+ctx.course+' 과제의 양이 적지 않음에도 불구하고 이를 지속적으로 잘 해낸다는 것은 아이가 '+(ctx.subj ? ctx.subj+' ' : '')+'학습을 해나가는 근력이 충분하다는 것으로 해석할 수도 있습니다.');
+      }
+      prevSub = it.sub;
+    });
+    var g = list.map(function(it){ return NL_GIST[it.kw]; }).filter(Boolean);
+    g = g.filter(function(x,i){ return g.indexOf(x) === i; });
+    if(list.length >= 2 && g.length >= 2){ out.push(MEANING[(seed + paras.length) % MEANING.length](g[0], g[g.length-1])); out._meaning = 1; }
+    gistsAll = gistsAll.concat(g);
+    return out;
+  }
+  var nm = name + ' 학생은', first = true;
+  var cls = groups['수업'], hw = groups['숙제'], ta = groups['조교'];
+  if(cls.length){ paras.push(para(cls, nm + ' 수업 시간에')); first = false; }
+  if(hw.length){ paras.push(para(hw, first ? nm + ' 숙제에서' : nlPick_(['과제에 대해서 더 구체적으로 말씀드리자면, '+nick+' 학생은','숙제 이야기를 조금 더 드리자면, '+nick+' 학생은'], seed))); first = false; }
+  if(ta.length){ var tp = para(ta, first ? nm + ' 수업 밖에서도' : '수업 밖에서도'); if(paras.length && tp.length <= 1) paras[paras.length-1] = paras[paras.length-1].concat(tp); else paras.push(tp); first = false; }
+  // 강점 맺음: 마지막 강점 문단 끝에
+  var top = gistsAll[0], last = gistsAll[gistsAll.length - 1];
+  if(paras.length && top && last && last !== top){ var lp = paras[paras.length-1]; if(lp._meaning) lp.pop();
+    lp.push(nlPick_([
+      nlJ_(top,'과','와')+' '+nlJ_(last,'이','가')+' 지금처럼 이어진다면, 낯선 지문 앞에서도 흔들리지 않는 힘으로 자라리라 믿습니다.',
+      '지금의 '+nlJ_(top,'과','와')+' '+nlJ_(last,'이','가')+' 계속 쌓인다면, 시험장에서도 자기 판단을 믿고 풀어 가는 힘이 되리라 생각합니다.'], seed >>> 3)); }
+  // 보완: 따로 한 문단, 결과 쪽으로 맺음
+  if(grow.length){
+    var gs = grow.map(function(it, i){ return (i === 0 ? (first ? nm + ' ' : '다만 ') : '또 ') + NL_GROW[it.kw][0]; });
+    var tgt = NL_GROW[grow[0].kw][1];
+    gs.push(top ? '앞으로는 지금의 '+nlJ_(top,'을','를')+' 바탕으로 '+tgt+'까지 이어지도록 주의한다면 지금보다 국어 과목이 더욱 쉽게 느껴질 것 같습니다.'
+                : tgt+'까지 이어지도록 주의한다면 지금보다 국어 과목이 더욱 쉽게 느껴질 것 같습니다.');
+    paras.push(gs);
+  } else if(top && !(last && last !== top)) {
+    paras.push(['지금의 '+nlJ_(top,'이','가')+' 문제 풀이의 근거로까지 이어진다면 지금보다 국어 과목이 더욱 쉽게 느껴질 것 같습니다.']);
+  }
+  // 첫 문장 뒤의 「성+이름 학생」은 「이름 학생」으로
+  var txt = paras.filter(function(p){ return p.length; }).map(function(p){ return p.join(' '); }).join('\n\n');
+  var head = nm, at = txt.indexOf(head) + head.length;
+  return txt.slice(0, at) + txt.slice(at).split(name + ' 학생').join(nick + ' 학생');
+}
+// 반 맥락(종합 코멘트 「현재 ○○반 과제의 양이 …」)
+function nlCtxFor_(cid){ cid=String(cid||'');
+  if(/suneung/.test(cid)) return {course:'수능반', subj:'수능'};
+  if(/hwaeon/.test(cid)) return {course:'화법과 언어반', subj:''};
+  return {}; }
+// 체크 항목 → 종합 코멘트: 수업/숙제/수업 밖/보완 문단으로 잇는 조립기(nlCompose_, 가경T 손질본 기준 2026-11-26)
+// 관찰 체크 주차 흐름(2026-12-01): 기간 = 그 반의 지금까지 검사 주차 가운데 최근 4개. key → steady|new|faded|once|undated
+function nlObsPeriod_(cid){
+  var c=(COURSES||[]).find(function(x){return x.id===cid;}); if(!c||!window.CmtTab) return [];
+  var ws=(c.weeks||[]).concat((c.months||[]).reduce(function(a,m){return a.concat(m.weeks||[]);},[]));
+  var cur=CmtTab.defaultWeek(ws,new Date()); return ws.map(function(w){return w.week;}).filter(function(w){return cur==null||w<=cur;}).sort(function(a,b){return a-b;}).slice(-4);
+}
+function nlObsFlow_(name){
+  if(!name||!window.CmtObs) return {};
+  var cid=nlCidFor_(name), nn=normNameR(name), out={};
+  var rows=(OBS.rows||[]).filter(function(r){ return String(r.courseId)===String(cid) && normNameR(r.name)===nn; });
+  CmtObs.timeline(rows, nlObsPeriod_(cid)).forEach(function(t){ out[t.key]=t.kind; });
+  return out;
+}
 function nlAssembleText_(){
   if(!NLW._sent) return '';
   const name=NLW.student||'ㅇㅇ', long=(document.getElementById('nlLong')||{}).checked;
+  // 주차 흐름: 앞선 주차에만 있던 특징(faded)은 본문에서 빼고 변화 문장으로, 최근이 아닌 한 주차뿐인 특징(once)은 뺀다
+  const flow=nlObsFlow_(name), kindOf=id=>flow[OBSKEY.idToKey[id]]||'';
   const ids=nlCheckedOrdered_();
-  const sents=ids.map(id=>{ const e=NLW._sent[id]; if(!e) return '';
-    const t = long ? (e.long||e.short||e.flow) : (e.flow||e.short||e.long);
-    return (t||'').trim(); }).filter(Boolean).map(t=>t.replace(/ㅇㅇ/g,name));
-  let body=sents.length?nlWeave_(sents,name):'';
-  const rem=ids.map(id=>(NLW._sent[id]||{}).remedy).filter(Boolean)[0];
-  if(rem) body+=(body?' ':'')+rem.replace(/ㅇㅇ/g,name);
-  return body;
+  const items=ids.filter(id=>['faded','once'].indexOf(kindOf(id))<0).map(id=>NLW._sent[id]).filter(Boolean);
+  const faded=ids.filter(id=>kindOf(id)==='faded').map(id=>NLW._sent[id]).filter(Boolean);
+  if(!items.length && !faded.length) return '';
+  let t=items.length? nlCompose_(items, name, !!long, nlCtxFor_(nlCidFor_(name))) : '';
+  if(faded.length){
+    const g=faded.map(it=>NL_GIST[it.kw]||it.kw);
+    t+=(t?String.fromCharCode(10,10):'')+'다만 앞선 주차에 보였던 '+g.slice(0,-1).concat([nlJ_(g[g.length-1],'은','는')]).join(', ')+' 최근 주차에는 덜 보였습니다.';   // 학원이 앞으로 하겠다는 약속 문장은 쓰지 않는다
+  }
+  return t;
 }
 function nlAssemble(){
   const ta=document.getElementById('nlComment'); if(!ta) return;
@@ -1070,103 +1307,6 @@ function nlCount(){
   var w=document.getElementById('nlWarn'); if(w && !over){ w.style.display='none'; }
   else if(w && over){ w.innerHTML='⚠ 한 쪽('+NL_MAX+'자)을 넘었습니다 — PDF 2페이지에서 잘릴 수 있어요. <button class="cmt-btn" style="margin-left:8px;padding:3px 11px;vertical-align:middle" onclick="nlTrim900()">900자 내로 정리</button>'; w.style.display='block'; }
 }
-// ── 회차별 정답률 막대 (프리미엄 네이비) ──
-function nlBarSVG(m){
-  var seq=m.seq||[], rates=m.rates||[]; if(!seq.length) return '<div style="color:#9a958a;font-size:.82rem;text-align:center;padding:34px 0">데이터 없음</div>';
-  var W=300,H=112,padX=14,padTop=20,padBot=24,n=seq.length;
-  var bw=Math.min(48,(W-2*padX)/n-12), gap=n>1?(W-2*padX-bw*n)/(n-1):0, plotH=H-padTop-padBot;
-  var pwByWeek={}; (m.perWeek||[]).forEach(function(pw){ pwByWeek[pw.week]=pw; });
-  var labOf=function(w){ var pw=pwByWeek[w], s=(pw&&pw.area)?String(pw.area):weekShort(w).replace('주차','주'); s=s.replace(/\s+/g,''); return s.length>7?s.slice(0,7):s; };
-  var yOf=function(v){return padTop+plotH*(1-v/100);}, b80=yOf(80), bars='';
-  bars+='<line x1="'+padX+'" y1="'+b80.toFixed(1)+'" x2="'+(W-padX)+'" y2="'+b80.toFixed(1)+'" stroke="rgba(176,141,87,.55)" stroke-dasharray="3 3"/>';
-  seq.forEach(function(w,i){ var r=rates[i]||0, x=padX+i*(bw+gap), y=yOf(r), bh=padTop+plotH-y;
-    bars+='<rect x="'+x.toFixed(0)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(0)+'" height="'+Math.max(bh,2).toFixed(1)+'" rx="3" fill="#2f4374"/>';
-    bars+='<text x="'+(x+bw/2).toFixed(0)+'" y="'+(y-5).toFixed(0)+'" text-anchor="middle" class="nlp-bar-v">'+r+'</text>';
-    bars+='<text x="'+(x+bw/2).toFixed(0)+'" y="'+(H-8)+'" text-anchor="middle" class="nlp-bar-x">'+esc(labOf(w))+'</text>'; });
-  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">'+bars+'</svg>';
-}
-// ── 단원(주차 영역)별 정답률 가로막대 — 도넛(세부영역 18개) 대체, 부모용 ──
-function nlUnitAgg_(m){
-  var map={};
-  (m.perWeek||[]).forEach(function(pw){ var u=pw.area||'기타'; if(!map[u]) map[u]={unit:u,rates:[],wrong:0}; if(pw.rate!=null) map[u].rates.push(pw.rate); map[u].wrong+=(pw.wrongN||0); });
-  return Object.keys(map).map(function(u){ var x=map[u]; return {unit:u, rate:x.rates.length?Math.round(x.rates.reduce(function(a,b){return a+b;},0)/x.rates.length):0, wrong:x.wrong}; });
-}
-function nlUnitBars_(m){
-  var units=nlUnitAgg_(m).sort(function(a,b){return a.rate-b.rate;});
-  if(!units.length) return '<div style="color:#9a958a;font-size:.82rem;text-align:center;padding:30px 0">단원 데이터 없음</div>';
-  return '<div style="display:flex;flex-direction:column;gap:10px;padding:6px 2px">'+units.map(function(u){
-    var col=u.rate>=90?'#5a8f6e':(u.rate>=75?'#c2a25e':'#c08763');
-    return '<div><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:.82rem;color:#3a4154;margin-bottom:4px"><span>'+esc(u.unit)+'</span>'
-      +'<span style="color:#1c2c52;font-weight:700">'+u.rate+'%<span style="color:#9a958a;font-weight:400;font-size:.74rem"> · 오답 '+u.wrong+'</span></span></div>'
-      +'<div style="height:8px;background:#eee7d6;border-radius:4px;overflow:hidden"><div style="height:100%;width:'+u.rate+'%;background:'+col+';border-radius:4px"></div></div></div>';
-  }).join('')+'</div>';
-}
-// ── 영역별 오답 비중 도넛 ──
-function nlDonutSVG(m){
-  var pal=['#2f4374','#7fae93','#c2a25e','#c08763','#6a86b8','#a98aa8'];
-  var ent=Object.entries(m.areaAgg||{}).filter(function(e){return e[1].wrong>0;}).map(function(e,i){return {a:e[0],w:e[1].wrong,c:pal[i%pal.length]};});
-  var tq=Object.values(m.areaAgg||{}).reduce(function(a,v){return a+(v.total||0);},0);
-  var tw=Object.values(m.areaAgg||{}).reduce(function(a,v){return a+(v.wrong||0);},0);
-  var overall=tq?Math.round((tq-tw)/tq*100):0;
-  if(!ent.length) return '<div style="color:#9a958a;font-size:.82rem;text-align:center;padding:34px 0">누적 오답 없음<br>전 영역 안정적입니다</div>';
-  var tot=ent.reduce(function(a,e){return a+e.w;},0)||1, R=50,CX=62,CY=62,SW=19,C=2*Math.PI*R, off=0, arcs='';
-  ent.forEach(function(e){ var fr=e.w/tot, dash=C*fr, g=C-dash;
-    arcs+='<circle cx="'+CX+'" cy="'+CY+'" r="'+R+'" fill="none" stroke="'+e.c+'" stroke-width="'+SW+'" stroke-dasharray="'+dash.toFixed(2)+' '+g.toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 '+CX+' '+CY+')"/>'; off+=dash; });
-  var svg='<svg viewBox="0 0 124 124" style="width:104px;height:104px;flex:none"><circle cx="'+CX+'" cy="'+CY+'" r="'+R+'" fill="none" stroke="#eee7d6" stroke-width="'+SW+'"/>'+arcs
-    +'<text x="'+CX+'" y="'+(CY-2)+'" text-anchor="middle" class="nlp-dn-num">'+overall+'%</text><text x="'+CX+'" y="'+(CY+14)+'" text-anchor="middle" class="nlp-dn-lab">정답률</text></svg>';
-  var leg=ent.map(function(e){ return '<div class="nlp-lg"><span class="d" style="background:'+e.c+'"></span><span class="n">'+esc(e.a)+'</span><span class="v">'+e.w+'개 · '+Math.round(e.w/tot*100)+'%</span></div>'; }).join('');
-  return '<div style="display:flex;align-items:center;gap:12px">'+svg+'<div style="flex:1">'+leg+'</div></div>';
-}
-// ── 영역별 정답률 표 (상위 5) ──
-function nlAreaTbl(m){
-  var rows=Object.entries(m.areaAgg||{}).map(function(e){var v=e[1];return {a:e[0],total:v.total,correct:v.total-v.wrong,wrong:v.wrong,acc:v.total?Math.round((v.total-v.wrong)/v.total*100):0};})
-    .filter(function(x){return x.total>0;}).sort(function(x,y){return x.acc-y.acc||y.wrong-x.wrong;}).slice(0,4);
-  if(!rows.length) return '';
-  var tag=function(a){ return a>=90?'<span style="color:#5a8f6e">강점</span>':(a>=70?'<span style="color:#b08d57">양호</span>':'<span style="color:#c0563f">보강</span>'); };
-  var h='<table class="nlp-tbl"><thead><tr><th>영역</th><th>맞음/문항</th><th>정답률</th><th>평가</th></tr></thead><tbody>';
-  rows.forEach(function(r){ h+='<tr><td>'+esc(r.a)+'</td><td>'+r.correct+' / '+r.total+'</td><td style="font-weight:700;color:#1c2c52">'+r.acc+'%</td><td>'+tag(r.acc)+'</td></tr>'; });
-  return h+'</tbody></table>';
-}
-function nlTrendTxt(m){ if(!m||m.n<2) return '—'; return m.trend||'유지'; }
-// ── 1페이지: 데이터 면 ──
-function nlBuildPage1(name, m){
-  var logo=LOGO_NAVY_URL||LOGO_URL||'';
-  var d=new Date(), dDot=d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.';
-  var head='<div class="nlp-head">'+(logo?'<img class="nlp-logo" src="'+logo+'">':'')
-    +'<div class="nlp-title">가정통신문</div><div class="nlp-brand">'+esc(BRAND)+'</div></div>'
-    +'<div class="nlp-meta"><span><b style="color:#1c2c52">'+esc(name)+' 학생 학부모님</b> 귀하</span><span>'+dDot+'</span></div>';
-  var stats='<div class="nlp-stats">'
-    +'<div class="nlp-stat"><div class="v">'+(m.avgRate!=null?m.avgRate+'%':'—')+'</div><div class="l">주차 평균 정답률</div></div>'
-    +'<div class="nlp-stat"><div class="v">'+nlTrendTxt(m)+'</div><div class="l">정답률 추세</div></div>'
-    +'<div class="nlp-stat"><div class="v">'+(m.n||0)+'<span style="font-size:.8rem">회</span></div><div class="l">제출 회차</div></div>'
-    +'<div class="nlp-stat"><div class="v">'+(m.totalWrong||0)+'<span style="font-size:.8rem">개</span></div><div class="l">누적 오답</div></div></div>';
-  var charts='<div class="nlp-sec-t">학습 분석</div><div class="nlp-grid2">'
-    +'<div class="nlp-card"><div class="nlp-card-t">회차별 정답률</div>'+nlBarSVG(m)+'</div>'
-    +'<div class="nlp-card"><div class="nlp-card-t">단원별 정답률</div>'+nlUnitBars_(m)+'</div></div>';
-  var tblSec='';
-  // 진단(약점) — rIntegrated 상위 2~3 / 강점
-  var weak=(typeof rIntegrated==='function'?rIntegrated(m):[]).slice(0,2);
-  var diagWeak=weak.length?'<div class="nlp-diag"><div class="h">진단 — 보완이 필요한 부분</div><ul>'+weak.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></div>':'';
-  var str=(m.strengths&&m.strengths.length)?m.strengths:(typeof fallbackStrengthArea==='function'?fallbackStrengthArea(m.areaAgg):[]);
-  var diagStr=str.length?'<div class="nlp-diag" style="border-left-color:#7fae93"><div class="h" style="color:#3f7a59">강점</div><ul>'+str.slice(0,2).map(function(s){return '<li><b>'+esc(s.name||s.a)+'</b>'+(s.diag?' — '+esc(s.diag):'')+'</li>';}).join('')+'</ul></div>':'';
-  var diagSec=(diagWeak||diagStr)?('<div class="nlp-sec-t">학습 진단</div>'+diagWeak+diagStr):'';
-  return '<div class="nlp-page"><div class="nlp-frame"></div>'+(logo?'<img class="nlp-wm" src="'+logo+'">':'')
-    +'<div class="nlp-inner">'+head+stats+charts+tblSec+diagSec+'</div></div>';
-}
-// ── 2페이지: 종합 의견 면 ──
-function nlBuildPage2(name, comment){
-  var logo=LOGO_NAVY_URL||LOGO_URL||'';
-  var d=new Date(), dKo=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';
-  var chead='<div class="nlp-c-head">'+(logo?'<img class="nlp-c-logo" src="'+logo+'">':'')
-    +'<div class="nlp-c-htxt"><div class="t">가정통신문</div><div class="s">'+esc(BRAND)+'</div></div></div>';
-  var sign='<div class="nlp-sign"><div class="d">'+dKo+'</div>'
-    +'<div class="b">'+esc(BRAND)+'<span style="display:inline-block;width:20px"></span>'+esc(TEACHER)+'<span style="display:inline-block;width:7px"></span><span style="font-size:.88rem;color:#737a88;font-weight:400">드림</span></div></div>';
-  var greet='<div class="nlp-greet" style="margin-bottom:22px">안녕하세요, '+esc(name)+' 학생 학부모님. '+esc(BRAND)+'입니다. 이 기간 동안 '+esc(name)+' 학생의 학습 모습을 정성껏 살펴 아래와 같이 전해 드립니다.</div>';
-  return '<div class="nlp-page"><div class="nlp-frame"></div>'+(logo?'<img class="nlp-wm" src="'+logo+'">':'')
-    +'<div class="nlp-inner nlp-inner2">'+chead+greet
-    +'<div class="nlp-sec-t" style="margin-bottom:18px">'+esc(name)+' 학생 · 선생님 종합 의견</div>'
-    +'<div class="nlp-comment">'+esc(comment||'')+'</div>'+sign+'</div></div>';
-}
 // html2canvas는 캡처마다 문서 전체를 복제한다. 대상과 무관한 탭과 다른 리포트 카드는 복제에서 뺀다.
 const CAP_HEAVY_IDS_={listPane:1,reportPane:1,smsPane:1,nlPane:1};
 function capIgnore_(target){
@@ -1178,29 +1318,125 @@ function capIgnore_(target){
     return false;
   };
 }
-function nlCap_(node){ return html2canvas(node,{ignoreElements:capIgnore_(node),scale:2,backgroundColor:'#f7f4ec',useCORS:true,logging:false,windowWidth:node.scrollWidth,windowHeight:node.scrollHeight}); }
-// ════════ 가정통신문 ver3 (4면 · 실데이터) ════════
-function nlNavy_(r){ var t=Math.max(0,Math.min(1,(r-60)/40)),a=[176,190,216],b=[20,34,62]; return 'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*t);}).join(',')+')'; }
-function nlV3Line_(items){
-  if(!items.length) return '<div style="color:#9a958a;font-size:.82rem;text-align:center;padding:34px 0">데이터 없음</div>';
-  var W=300,H=104,padX=26,padTop=24,padBot=16,n=items.length,plotW=W-2*padX,plotH=H-padTop-padBot,hi=100;
-  var vals=items.map(function(it){return +it[1]||0;});
-  var lo=Math.max(0,Math.min(60,Math.floor((Math.min.apply(null,vals)-4)/10)*10));   // 낮은 점수(각서 0 등)도 차트 안에 들어오게 하한 적응
-  var X=function(i){return padX+(n>1?plotW*(i/(n-1)):plotW/2);};
-  var Y=function(v){var yy=padTop+plotH*(1-(v-lo)/(hi-lo));return Math.max(padTop,Math.min(padTop+plotH,yy));};   // 박스 밖으로 안 나가게 클램프
-  var s='<line x1="'+padX+'" y1="'+Y(80).toFixed(1)+'" x2="'+(W-padX)+'" y2="'+Y(80).toFixed(1)+'" stroke="rgba(176,141,87,.5)" stroke-dasharray="3 3"/>';
-  s+='<polyline points="'+items.map(function(it,i){return X(i).toFixed(1)+','+Y(it[1]).toFixed(1);}).join(' ')+'" fill="none" stroke="#2f4374" stroke-width="2.2"/>';
-  items.forEach(function(it,i){ var cx=X(i),cy=Y(it[1]);
-    s+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4" fill="'+nlNavy_(it[1])+'" stroke="#fffdf8" stroke-width="1.5"/>';
-    s+='<text x="'+cx.toFixed(1)+'" y="'+(cy-9).toFixed(1)+'" text-anchor="middle" style="font-family:\'Noto Serif KR\';font-size:12.5px;fill:#1c2c52;font-weight:700">'+it[1]+'</text>'; });
-    // x축 영역 라벨(고전 문학…)은 제거 — 전 학생 공통
-  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;overflow:visible">'+s+'</svg>';
+function nlCap_(node){ return html2canvas(node,{ignoreElements:capIgnore_(node),scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:node.scrollWidth,windowHeight:node.scrollHeight}); }
+// ════════ 가정통신문 네이비 3쪽(A4) — C:/Temp/gaton/build2.py 틀 이식(2026-11-26) ════════
+// 세 출구(가정통신문 작성 탭의 빠른 PDF와 편집 창, 리포트 카드의 '가정통신문 PDF'와 일괄 PDF)가 모두 nlNavyBuild_ 하나로 그린다.
+var NL_NAVY_VER='navy3';   // 편집본 저장 표시. 이 표시가 없는 옛 4쪽 편집본은 불러오지 않는다.
+// 화면 글: 곧은따옴표 쌍은 둥근따옴표로, 가운뎃점은 쉼표로 바꾼 뒤 이스케이프
+function nlTx_(s){ return esc(String(s==null?'':s).replace(/'([^'\n]+)'/g,'‘$1’').replace(/"([^"\n]+)"/g,'“$1”').replace(/\s*·\s*/g,', ')); }
+function nlRel_(mine,cls,unit){ if(mine==null||cls==null) return ''; var d=Math.round(mine-cls); unit=unit||'%p'; return d===0?'반 평균과 같음':(d>0?('반 평균보다 '+d+unit+' 높음'):('반 평균보다 '+(-d)+unit+' 낮음')); }
+function nlKoDate_(){ var d=new Date(); return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'; }
+// 강좌 레지스트리(courses.js)의 회차 정보: 배부일(releaseDate) 또는 검사일(date), 범위(라벨 괄호)
+function nlWeekMeta_(cid,w){
+  var c=(window.COURSE_LIST||[]).find(function(x){return x&&x.id===cid;}); if(!c) return null;
+  var ws=(c.weeks||[]).slice(); (c.months||[]).forEach(function(mo){ (mo.weeks||[]).forEach(function(x){ ws.push(x); }); });
+  return ws.find(function(x){return +x.week===+w;})||null;
 }
-function nlV3HBar_(label,pct,right){ return '<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:.82rem;color:#3a4154;margin-bottom:3px"><span>'+esc(label)+'</span><span style="color:#1c2c52;font-weight:700">'+right+'</span></div><div style="height:8px;background:#eee7d6;border-radius:5px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+nlNavy_(pct)+';border-radius:5px"></div></div></div>'; }
-function nlV3Stat_(big,label,sub){ return '<div class="nlp-stat" style="padding:11px 6px"><div class="v" style="line-height:1.05">'+big+'</div><div class="l">'+esc(label)+'</div><div style="font-size:.66rem;color:#9a958a;margin-top:4px">'+esc(sub)+'</div></div>'; }
-function nlV3Oab_(o){ return '<div style="background:#fffdf8;border:1px solid rgba(28,44,82,.1);border-radius:9px;padding:11px 15px;margin-bottom:9px"><div style="margin-bottom:4px"><span style="font-family:\'Noto Serif KR\';color:#2f4374;font-weight:700;font-size:.95rem">'+esc(o.no)+'번</span> <span style="font-size:.75rem;color:#9a958a;margin-left:6px">'+esc(o.area||'')+'</span></div>'+((o.core && String(o.core).replace(/\s/g,'')!==String(o.area||'').replace(/\s/g,''))?'<div style="font-weight:700;color:#1c2c52;font-size:.9rem;margin-bottom:4px">'+esc(o.core)+'</div>':'')+((o.wk && !/틀렸다면|영역 문항입니다/.test(o.wk))?'<div style="font-size:.82rem;color:#5b6270;line-height:1.55;margin-bottom:7px">'+esc(o.wk)+'</div>':'')+(o.rem?'<div style="background:#f4efe4;border-left:2px solid #b08d57;border-radius:0 6px 6px 0;padding:7px 12px;font-size:.82rem;color:#3a4154"><span style="color:#b08d57;font-weight:700;font-size:.72rem;margin-right:7px">보완 방향</span>'+esc(o.rem)+'</div>':'')+'</div>'; }
-function nlV3Head_(title,sub){ var logo=LOGO_NAVY_URL||LOGO_URL||''; return '<div class="nlp-c-head" style="margin-bottom:16px">'+(logo?'<img class="nlp-c-logo" src="'+logo+'">':'')+'<div class="nlp-c-htxt"><div class="t" style="font-size:1.0rem">'+esc(title)+'</div><div class="s">'+esc(sub)+'</div></div></div>'; }
-function nlV3Page_(inner,flex){ var logo=LOGO_NAVY_URL||LOGO_URL||''; return '<div class="nlp-page"><div class="nlp-frame"></div>'+(logo?'<img class="nlp-wm" src="'+logo+'">':'')+'<div class="nlp-inner'+(flex?' nlp-inner2':'')+'" style="padding:28px 46px">'+inner+'</div></div>'; }
+function nlRoundInfo_(cid,w){
+  var mt=nlWeekMeta_(cid,w)||{}, t='', lab=String(mt.label||'');
+  var rd=String(mt.releaseDate||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(rd) t=(+rd[2])+'월 '+(+rd[3])+'일 배부';
+  else { var dm=String(mt.date||'').match(/(\d{1,2})\/(\d{1,2})/); if(dm) t=(+dm[1])+'월 '+(+dm[2])+'일 검사'; }
+  if(!t) t=String(mt.tag||lab.split('·')[0]||'').trim()||((typeof weekShort==='function')?weekShort(w):(w+'회차'));
+  var pm=lab.match(/\(([^()]+)\)\s*$/), range=pm?pm[1]:String(mt.area||'');
+  return { title:t, range:range.replace(/\s*·\s*/g,', ').trim() };
+}
+// ── 조교 피드백(action=taFeedback): 수업, 주차, 학생 단위 자유 서술. 60초 동안 재사용 ──
+var NL_TAFB={rows:null,p:null,at:0};
+function nlTaFbLoad_(){
+  if(NL_TAFB.rows && (Date.now()-NL_TAFB.at)<60000) return Promise.resolve(NL_TAFB.rows);
+  if(NL_TAFB.p) return NL_TAFB.p;
+  if(!SCRIPT_URL||SCRIPT_URL.indexOf('PASTE_YOUR')>=0){ NL_TAFB.rows=[]; NL_TAFB.at=Date.now(); return Promise.resolve([]); }
+  NL_TAFB.p=hwFetch(SCRIPT_URL+'?action=taFeedback&t='+Date.now()).then(function(r){return r.json();})
+    .then(function(d){ NL_TAFB.rows=Array.isArray(d)?d:[]; NL_TAFB.at=Date.now(); NL_TAFB.p=null; return NL_TAFB.rows; })
+    .catch(function(){ NL_TAFB.p=null; if(!NL_TAFB.rows) NL_TAFB.rows=[]; return NL_TAFB.rows; });
+  return NL_TAFB.p;
+}
+// '[10/25 검사] 검사 현황: … 손코멘트: …' → 머리표와 칸 이름을 빼고 이어지는 문장으로
+function nlTaClean_(s){
+  s=String(s||'').replace(/\r/g,'').trim(); if(!s) return '';
+  s=s.replace(/^\s*\[[^\]]*검사[^\]]*\]\s*/,'');
+  var parts=s.split(/\s*(?:검사\s*현황|손\s*코멘트)\s*[:：]\s*/).map(function(x){ return x.replace(/\s*\n+\s*/g,' ').replace(/^[-–·•\s]+/,'').replace(/\s*\/\s*$/,'')   // 「검사 현황: … / 손코멘트: …」의 가르는 빗금
+      .replace(/~+(?=\s|$)/g,'.').replace(/!{2,}/g,'!').replace(/\.{2,}/g,'.').trim(); }).filter(Boolean);
+  return parts.map(function(p){ return /[.!?。…)\]」』’”]$/.test(p)?p:(p+'.'); }).join(' ');
+}
+function nlTaFor_(cid,w,name){
+  var nn=normNameR(name);
+  var rows=(NL_TAFB.rows||[]).filter(function(r){ return String(r.courseId)===String(cid) && String(+r.week)===String(+w) && normNameR(r.name)===nn; });
+  if(!rows.length) return '';
+  rows.sort(function(a,b){ return String(b.time||'').localeCompare(String(a.time||'')); });
+  return nlTaClean_(rows[0].feedback);
+}
+// ── 숙제 문항 은행(data/hw-*.json): 문항 번호 → 시험지 번호(예 '22번'), 교재 세트, 작품·제재 ──
+var NL_QB={};   // 'cid|week' → {no:{label,tag,work}} (불러오기 실패면 null)
+function nlQbLoad_(cid,weeks){
+  return Promise.all((weeks||[]).map(function(w){
+    var k=cid+'|'+w; if(NL_QB[k]!==undefined) return null;
+    var mt=nlWeekMeta_(cid,w); if(!mt||!mt.file){ NL_QB[k]=null; return null; }
+    return fetch(mt.file+'?t='+Date.now()).then(function(r){return r.json();}).then(function(g){
+      var map={};
+      (g.sections||[]).forEach(function(s){
+        var title=String(s.title||''), parts=title.split(' · '), tm=title.match(/^\[(.+?)\]/), tag=tm?tm[1]:'';
+        var work=parts.find(function(p){return p.indexOf('「')>=0;})||(parts.length>1?parts[1]:'');
+        work=String(work).replace(/^\s*\[[^\]]*\]\s*/,'').trim();
+        (s.questions||[]).forEach(function(q){ map[String(q.no)]={label:String(q.label||''),tag:tag,work:work}; });
+      });
+      NL_QB[k]=map;
+    }).catch(function(){ NL_QB[k]=null; });
+  }));
+}
+function nlNavyPrep_(d){
+  var ws={}; (d&&d.repOab||[]).forEach(function(o){ if(o.w) ws[o.w]=1; });
+  return Promise.all([nlTaFbLoad_(), d&&d.cid?nlQbLoad_(d.cid,Object.keys(ws)):null]).catch(function(){});
+}
+// ── 학습 성향 진단과 상담(성향 프로필이 있는 학생만). 학부모용이라 부정 표현과 수치는 거른다 ──
+function nlNvProfile_(name){
+  var p=gatonFor_(name); if(!p) return '';
+  var AXO=['자료 장악','사고 적용','조건 변별','오답 메타인지','시간 운영','정서 회복'], bars='';
+  if(p.six){ AXO.forEach(function(k){ var v=p.six[k]; if(v==null) return; v=Math.max(0,Math.min(100,+v||0));
+    bars+='<div class="nv-pbar"><span class="k">'+nlTx_(k)+'</span><div class="nv-bt"><div style="width:'+v+'%"></div></div><b>'+v+'</b></div>'; }); }
+  var softSummer=function(s){ if(!s) return ''; return String(s).split(/[,，]/).map(function(x){return x.trim();}).filter(function(x){ return x && !/부족|낮음|낮은|약함|약한|미흡|부진|못함|안됨|미응답|없음|미상|해당\s*없|\(\s*\d/.test(x); }).join(', '); };
+  var rows=''; var addR=function(k,v){ if(v) rows+='<div class="nv-prow"><b>'+k+'</b>'+nlTx_(v)+'</div>'; };
+  addR('강점',(p.strong||[]).join(', ')); addR('확인할 점',(p.weak||[]).join(', '));
+  addR('여름 진단',softSummer(p.summer)); addR('취약 영역',p.weakAreas); addR('본인 목표',p.goal?('“'+p.goal+'”'):'');
+  if(!bars && !rows) return '';
+  return '<div class="nv-prof"><div class="nv-h2">학습 성향 진단과 상담 <span>성향 6축 진단과 대면 상담 종합</span></div><div class="nv-grid2" style="margin-top:0">'
+    +'<div class="nv-card">'+(bars||'<div class="nv-empty">6축 성향 진단 미응답</div>')+'</div>'
+    +'<div class="nv-card">'+(rows||'<div class="nv-empty">상담 요약 없음</div>')+'</div></div></div>';
+}
+// 학습 상담과 목표(학생별 저장분 → 시드)
+function nlConsultFor_(name,cid){
+  var nm=normNameR(name), keys=['nlConsult|'+(cid||'')+'|'+nm,'nlConsult|all|'+nm,'nlConsult||'+nm];
+  for(var i=0;i<keys.length;i++){ try{ var v=JSON.parse(localStorage.getItem(keys[i])||'{}'); if(v&&(v.curr||v.goal||v.plan)) return v; }catch(e){} }
+  return NL_CONSULT_SEED[nm]||{};
+}
+// 리포트 카드의 '가정통신문용 한마디'(PARENT_NOTE) 찾기
+function nlParentNoteFor_(name,cid){
+  var nn=normNameR(name), out='';
+  Object.keys(NL||{}).forEach(function(sid){ var m=NL[sid]; if(!out && m && normNameR(m.name)===nn && (!cid||String(m.courseId)===String(cid))) out=String(PARENT_NOTE[sid]||'').trim(); });
+  return out;
+}
+// 종합 의견에 선생님 개별 관찰을 마지막 문단 앞에 넣는다(이미 들어 있으면 그대로)
+function nlWarmWithNote_(warm,note){
+  warm=String(warm||'').trim(); note=String(note||'').trim();
+  if(!note || warm.indexOf(note)>=0) return warm;
+  if(!warm) return note;
+  var P=warm.split(/\n\s*\n/); if(P.length>1) P.splice(P.length-1,0,note); else P.push(note);
+  return P.join('\n\n');
+}
+// 문구 묶음: useTab=true면 '가정통신문 작성' 탭의 편집 칸 값을 우선
+function nlNavyTexts_(d,useTab,note){
+  var t=nlDrafts_(d);
+  if(useTab){
+    var gv=function(id){var e=document.getElementById(id);return e&&e.value.trim()?e.value.trim():null;};
+    t.feat=gv('nlFeat')||t.feat; t.presc=gv('nlPresc')||t.presc; t.tag=gv('nlTag')||t.tag;
+    t.consult={ curr:gv('nlCurr')||'', goal:gv('nlGoal')||'', plan:gv('nlPlan')||'' };
+    t.warm=gv('nlComment')||t.warm;
+  } else t.consult=nlConsultFor_(d.name,d.cid);
+  if(d&&d.noData && !(useTab&&document.getElementById('nlComment')&&document.getElementById('nlComment').value.trim())) t.warm='';   // 채점 기록이 없으면 데이터로 만든 종합 의견은 넣지 않는다
+  t.warm=nlWarmWithNote_(t.warm,note);
+  return t;
+}
 
 // 실데이터 집계 + 자동 초안
 /* 오답 들여다보기 영역 라벨: 제출 스냅샷 대신 교정된 은행 area로 덮어쓰기(해설 기준 재분류) */
@@ -1217,14 +1453,16 @@ function nlCourseRounds_(cid){
   var real=weeks.filter(function(w){return Object.keys(wc[w]).length>=floor;});
   return real.length? Math.max.apply(null,real) : Math.max.apply(null,weeks);
 }
-function nlGatherV3_(name){
-  var m=nlFindMaster(name); var nn=normNameR(name);
-  var subs=(ALL_DATA||[]).filter(function(r){ return normNameR(val(r,'name','이름'))===nn && (NLW.course==='all'||String(r.courseId)===NLW.course) && !isTestName(val(r,'name','이름')); });
+function nlGatherV3_(name, cidOpt){   // cidOpt: 리포트 카드처럼 강좌가 정해진 출구에서 넘긴다(없으면 탭의 강좌 선택)
+  var C=cidOpt||NLW.course||'all';
+  var nn=normNameR(name), MS=(REP.master||[]);
+  var m=MS.find(function(x){return normNameR(x.name)===nn&&(C==='all'||x.courseId===C);})||MS.find(function(x){return normNameR(x.name)===nn;});
+  var subs=(ALL_DATA||[]).filter(function(r){ return normNameR(val(r,'name','이름'))===nn && (C==='all'||String(r.courseId)===C) && !isTestName(val(r,'name','이름')); });
   var byW={}; subs.forEach(function(r){ var w=val(r,'week','주차'); if(!w) return; var ts=val(r,'timestamp','')||''; if(!byW[w]||ts>(byW[w]._ts||'')){ r._ts=ts; byW[w]=r; } });
   var weeks=Object.keys(byW).map(Number).sort(function(a,b){return a-b;});
-  var _cid=(NLW.course&&NLW.course!=='all')?NLW.course:((m&&m.courseId)||'');
+  var _cid=(C!=='all')?C:((m&&m.courseId)||'');
   var TOTR=nlCourseRounds_(_cid);   // 강좌에 나간 총 회차(=완수율 분모)
-  var totalQ=0,correctQ=0,wrongN=0,complete=0,partial=0,onTime=0,doneRounds=0,sumSolve=0,wrongItems=[],unitMap={},areaAgg={},wkRates=[];
+  var totalQ=0,correctQ=0,wrongN=0,complete=0,partial=0,onTime=0,doneRounds=0,sumSolve=0,wrongItems=[],unitMap={},areaAgg={},areaSt={},wkRates=[];
   weeks.forEach(function(w){ var r=byW[w];
     var tot=+(val(r,'총문항','')||0),cor=+(val(r,'맞은개수','')||0),wr=+(val(r,'틀린개수','')||0),rate=+(val(r,'정답률','')||0);
     if(!tot) tot=cor+wr; totalQ+=tot; correctQ+=cor; wrongN+=wr; if(tot>0) wkRates.push(rate);   // 채점된 회차만 주차평균에
@@ -1235,8 +1473,9 @@ function nlGatherV3_(name){
     var area=val(r,'area','')||val(r,'weekLabel','')||('회차'+w);
     if(!unitMap[area]) unitMap[area]={rates:[],wrong:0}; unitMap[area].rates.push(rate); unitMap[area].wrong+=wr;
     var wd=[]; try{wd=JSON.parse(r.wrongDetailsJson||'[]');}catch(e){}
-    wd.forEach(function(x){ var _k=String(r.courseId)+'|'+w+'|'+x.no, _fx=NL_AREA_FIX[_k]; var _a=_fx?_fx.a:x.area, _c=_fx?(_fx.c||_fx.a):x.coreElement; var _wk=(_fx&&_fx.wk)?_fx.wk:x.weakness1, _rem=(_fx&&_fx.rem)?_fx.rem:x.remediation; wrongItems.push({no:x.no,area:_a,core:_c,wk:_wk,rem:_rem,spec:!!(_fx&&_fx.wk)}); var a=_a||'기타'; if(!areaAgg[a]) areaAgg[a]={wrong:0,total:0}; areaAgg[a].wrong++; });
-    try{ var as=JSON.parse(r.areaStatJson||'{}'); Object.keys(as).forEach(function(a){ if(!areaAgg[a]) areaAgg[a]={wrong:0,total:0}; areaAgg[a].total+=(as[a].total||0); }); }catch(e){}
+    wd.forEach(function(x){ var _k=String(r.courseId)+'|'+w+'|'+x.no, _fx=NL_AREA_FIX[_k]; var _a=_fx?_fx.a:x.area, _c=_fx?(_fx.c||_fx.a):x.coreElement; var _wk=(_fx&&_fx.wk)?_fx.wk:x.weakness1, _rem=(_fx&&_fx.rem)?_fx.rem:x.remediation; wrongItems.push({no:x.no,w:w,area:_a,core:_c,wk:_wk,rem:_rem,spec:!!(_fx&&_fx.wk)}); var a=_a||'기타'; if(!areaAgg[a]) areaAgg[a]={wrong:0,total:0}; areaAgg[a].wrong++; });
+    try{ var as=JSON.parse(r.areaStatJson||'{}'); Object.keys(as).forEach(function(a){ if(!areaAgg[a]) areaAgg[a]={wrong:0,total:0}; areaAgg[a].total+=(as[a].total||0);
+      var y=areaSt[a]||(areaSt[a]={total:0,wrong:0}); y.total+=(+as[a].total||0); y.wrong+=(+as[a].wrong||0); }); }catch(e){}   // areaSt: 채점 영역 통계(막대와 반 평균 비교용, 같은 분류끼리)
   });
   var n=weeks.length, avgRate=wkRates.length?nlAvgRate_(wkRates):(m?m.avgRate:0);   // §1 주차별 정답률 단순평균
   var _denom=TOTR>0?TOTR:(n||1);
@@ -1258,44 +1497,71 @@ function nlGatherV3_(name){
   wrongItems.forEach(function(it){ if(repOab.length<3 && it.core && it.rem && weakNames.indexOf(it.area)>=0 && !seenA[it.area]){ seenA[it.area]=1; repOab.push(it); } });   // 2순위: 약점 영역 대표
   if(repOab.length<2){ wrongItems.forEach(function(it){ if(repOab.length<3 && it.core && it.rem && repOab.indexOf(it)<0) repOab.push(it); }); }
   // 반 평균(같은 코스)
-  var peerSubs=(ALL_DATA||[]).filter(function(r){ return (NLW.course==='all'||String(r.courseId)===(m?m.courseId:NLW.course)) && !isTestName(val(r,'name','이름')); });
-  var pu={},stuDone={};
-  peerSubs.forEach(function(r){ var rate=+(val(r,'정답률','')||0);
-    var a=val(r,'area',''); if(a){ if(!pu[a])pu[a]=[]; pu[a].push(rate);}
+  var peerSubs=(ALL_DATA||[]).filter(function(r){ return (C==='all'||String(r.courseId)===(m?m.courseId:C)) && !isTestName(val(r,'name','이름')); });
+  var stuDone={};
+  peerSubs.forEach(function(r){
     var pnm=normNameR(val(r,'name','이름')), pw=+val(r,'week','주차')||0;
     if(pw && (TOTR<=0||pw<=TOTR)){ var pt=+(val(r,'총문항','')||0); if(!pt) pt=(+(val(r,'맞은개수','')||0))+(+(val(r,'틀린개수','')||0));
       var _psr=parseFloat(String(val(r,'과제해결정도','')).replace('%','').trim()); if(isNaN(_psr)) _psr=(pt>0?100:0); else if(_psr<=1) _psr=_psr*100;
       if(!stuDone[pnm]) stuDone[pnm]={}; stuDone[pnm][pw]=_psr; } });   // 제출 학생별 회차 과제해결정도
-  var _peersR=(REP.master||[]).filter(function(p){return (NLW.course==='all'||p.courseId===(m?m.courseId:NLW.course))&&!isTestName(p.name)&&(p.perWeek||[]).some(function(pw){return (pw.total||0)>0;});});   // 과제 수행(채점) 학생만
-  var clsRate=_peersR.length?Math.round(_peersR.reduce(function(s,p){return s+(p.avgRate||0);},0)/_peersR.length):null;   // §1 반 평균 = 학생별 주차평균 평균
+  var _peersR=(REP.master||[]).filter(function(p){return (C==='all'||p.courseId===(m?m.courseId:C))&&!isTestName(p.name)&&(p.perWeek||[]).some(function(pw){return (pw.total||0)>0;});});   // 과제 수행(채점) 학생만
+  var clsRate=_peersR.length?Math.round(_peersR.reduce(function(s,p){return s+(p.avgRate||0);},0)/_peersR.length):null;   // 주차평균 기준 반 평균(전체 정답률을 못 낼 때만 씀)
   var _cw=Object.keys(stuDone).map(function(k){ var ss=0; Object.keys(stuDone[k]).forEach(function(w){ ss+=stuDone[k][w]; }); return Math.min(100,Math.round(ss/(TOTR>0?TOTR:1))); });
   var cls완수=_cw.length?Math.round(_cw.reduce(function(x,y){return x+y;},0)/_cw.length):null;   // 반 평균 = 개별 완수율(과제해결정도 평균) 평균
-  var peers=(REP.master||[]).filter(function(p){return (NLW.course==='all'||p.courseId===(m?m.courseId:NLW.course))&&!isTestName(p.name);});
+  var peers=(REP.master||[]).filter(function(p){return (C==='all'||p.courseId===(m?m.courseId:C))&&!isTestName(p.name);});
   var clsWrong=peers.length?Math.round(peers.reduce(function(s,p){return s+(p.totalWrong||0);},0)/peers.length):null;
-  // 대표 단원(강점 단원) 반평균
-  var bestUnit=units.slice().sort(function(a,b){return b.rate-a.rate;})[0];
-  var bestUnitCls=bestUnit&&pu[bestUnit.unit]?Math.round(pu[bestUnit.unit].reduce(function(x,y){return x+y;},0)/pu[bestUnit.unit].length):null;
-  // 반 평균 대비를 '우수' 같은 평가어가 아니라 사실 그대로(동일/높음/낮음)로 표기
-  var ppP=function(mine,cls){ if(cls==null) return ''; var diff=mine-cls; if(diff===0) return '반 평균과 동일'; return diff>0?('반 평균보다 '+diff+'%p 높음'):('반 평균보다 '+(-diff)+'%p 낮음'); };
+  // ── 네이비 3쪽용: 같은 강좌 학생별 회차 최신 제출로 회차별 반 평균, 전체 정답률(문항 합산), 영역별 막대를 낸다 ──
+  var nlNum=function(r){ var tot=+(val(r,'총문항','')||0),cor=+(val(r,'맞은개수','')||0),wr=+(val(r,'틀린개수','')||0); if(!tot) tot=cor+wr;
+    var sv=parseFloat(String(val(r,'과제해결정도','')).replace('%','').trim()); if(isNaN(sv)) sv=(tot>0?100:0); else if(sv<=1) sv=sv*100;
+    return {tot:tot,cor:cor,rate:Math.round(+(val(r,'정답률','')||0)),solve:Math.min(100,Math.round(sv))}; };
+  var PL={};   // PL[이름][주차] = {r,ts}
+  (ALL_DATA||[]).forEach(function(r){ if(_cid && String(r.courseId)!==_cid) return; var pn=val(r,'name','이름'); if(!pn||isTestName(pn)) return; var w=+val(r,'week','주차')||0; if(!w) return;
+    var k=normNameR(pn), ts=String(val(r,'timestamp','')||''), o=PL[k]||(PL[k]={}); if(!o[w]||ts>o[w].ts) o[w]={r:r,ts:ts}; });
+  var Rset={}; weeks.forEach(function(w){ if(nlNum(byW[w]).tot>0) Rset[w]=1; });   // 이 학생이 채점 기록을 남긴 회차
+  var rateAll=totalQ>0?Math.round(correctQ/totalQ*100):null;   // 전체 정답률 = 맞은 문항 ÷ 푼 문항(문항 합산, 2026-11-03 기준)
+  var _ca=[], _crN=[], clsArea={};
+  Object.keys(PL).forEach(function(k){ var ct=0,cc=0,nr=0;
+    Object.keys(PL[k]).forEach(function(w){ var x=nlNum(PL[k][w].r); if(TOTR<=0||+w<=TOTR) nr++; if(!Rset[w]||!(x.tot>0)) return; ct+=x.tot; cc+=x.cor;
+      try{ var as=JSON.parse(PL[k][w].r.areaStatJson||'{}'); Object.keys(as).forEach(function(a){ var y=clsArea[a]||(clsArea[a]={total:0,wrong:0}); y.total+=(+as[a].total||0); y.wrong+=(+as[a].wrong||0); }); }catch(e){} });
+    if(ct>0) _ca.push(cc/ct*100); if(nr>0) _crN.push(nr); });
+  var clsRateAll=_ca.length?Math.round(_ca.reduce(function(a,b){return a+b;},0)/_ca.length):null;   // 반 평균도 같은 회차 범위, 같은 방식
+  var clsRounds=_crN.length?Math.round(_crN.reduce(function(a,b){return a+b;},0)/_crN.length*10)/10:null;   // 학생별 검사 회차 수 평균
+  var acc=function(o){ return (o&&o.total)?Math.round((o.total-o.wrong)/o.total*100):null; };
+  var areaBars=Object.keys(areaSt).filter(function(a){return areaSt[a].total>=3;}).map(function(a){ return {a:a,acc:acc(areaSt[a]),total:areaSt[a].total,cls:acc(clsArea[a])}; })
+    .sort(function(x,y){ return (y.acc-x.acc)||(y.total-x.total); });
+  var bestArea=areaBars[0]||null; areaBars=areaBars.slice(0,6);
+  var rw={}; weeks.forEach(function(w){rw[w]=1;}); if(TOTR>0){ for(var _i=1;_i<=TOTR;_i++) rw[_i]=1; }
+  var rlist=Object.keys(rw).map(Number).sort(function(a,b){return a-b;}), roundsOmitted=0;
+  var rounds=rlist.map(function(w){ var info=nlRoundInfo_(_cid,w), s=byW[w]?nlNum(byW[w]):null, rs=[], tc={};
+    Object.keys(PL).forEach(function(k){ var o=PL[k][w]; if(!o) return; var x=nlNum(o.r); if(x.tot>0){ rs.push(+(val(o.r,'정답률','')||0)); if(x.solve>=100) tc[x.tot]=(tc[x.tot]||0)+1; } });
+    var asg=null,best=0; Object.keys(tc).forEach(function(t){ if(tc[t]>best){ best=tc[t]; asg=+t; } });   // 배부 문항 수 = 전부 푼 학생들의 문항 수(최빈값)
+    return {w:w,title:info.title,range:info.range,stu:s,cls:rs.length?Math.round(rs.reduce(function(a,b){return a+b;},0)/rs.length):null,clsN:rs.length,assigned:asg}; })
+    .filter(function(r){ return r.stu || r.clsN>0; });   // 반 전체에 기록이 없는 회차는 싣지 않는다
+  if(rounds.length>8){ roundsOmitted=rounds.length-8; rounds=rounds.slice(-8); }   // 표에는 최근 8회차까지(합계는 전 회차)
+  // 반 평균 대비를 '우수' 같은 평가어가 아니라 사실 그대로(같음/높음/낮음)로 표기
+  var ppP=function(mine,cls){ return nlRel_(mine,cls); };
+  var weekAvgRate=avgRate; if(rateAll!=null) avgRate=rateAll;   // 화면과 문구의 정답률은 문항 합산 값
+  var _crA=(clsRateAll!=null)?clsRateAll:clsRate;
   var cmp=[];
-  cmp.push({label:'주차 평균 정답률',mine:avgRate+'%',avg:(clsRate!=null?clsRate+'%':'—'),delta:ppP(avgRate,clsRate)});
-  cmp.push({label:'과제 완수율',mine:완수율+'%',avg:(cls완수!=null?cls완수+'%':'—'),delta:ppP(완수율,cls완수)});
-  cmp.push({label:'누적 오답 수',mine:wrongN+'개',avg:(clsWrong!=null?clsWrong+'개':'—'),delta:(clsWrong==null?'':(wrongN===clsWrong?'반 평균과 동일':(wrongN<clsWrong?('반 평균보다 '+(clsWrong-wrongN)+'문항 적음'):('반 평균보다 '+(wrongN-clsWrong)+'문항 많음'))))});
-  if(bestUnit&&bestUnitCls!=null) cmp.push({label:bestUnit.unit+' 정답률',mine:bestUnit.rate+'%',avg:bestUnitCls+'%',delta:ppP(bestUnit.rate,bestUnitCls)});
+  cmp.push({label:'전체 정답률',mine:avgRate+'%',avg:(_crA!=null?_crA+'%':'—'),delta:ppP(avgRate,_crA)});
+  cmp.push({label:'과제 해결 정도',mine:완수율+'%',avg:(cls완수!=null?cls완수+'%':'—'),delta:ppP(완수율,cls완수)});
+  cmp.push({label:'누적 오답 수',mine:wrongN+'개',avg:(clsWrong!=null?clsWrong+'개':'—'),delta:(clsWrong==null?'':(wrongN===clsWrong?'반 평균과 같음':(wrongN<clsWrong?('반 평균보다 '+(clsWrong-wrongN)+'문항 적음'):('반 평균보다 '+(wrongN-clsWrong)+'문항 많음'))))});
+  if(bestArea&&bestArea.cls!=null) cmp.push({label:bestArea.a+' 정답률',mine:bestArea.acc+'%',avg:bestArea.cls+'%',delta:ppP(bestArea.acc,bestArea.cls)});
   // 학습 단계(성취 구간): ①<60 회복 ②60~84 재정비 ③≥85 세부실수, 완수율 크게 낮으면 범위 채우기
   var tag; if(avgRate<60) tag='기본 개념을 회복하는 단계'; else if(avgRate<85) tag='개념을 다시 정비하는 단계'; else tag='높은 정답률을 유지하며 세부 실수를 줄이는 단계';
   if(avgRate>=85 && cls완수!=null && (cls완수-완수율)>=25) tag='정확도를 유지하며 과제 범위를 채우는 단계';
   // 추세: 첫 회차 대비 최종 회차 ±5%p 이내=유지, 초과=상승/하강, 데이터 1개=단일
   var trend; if(flow.length<=1) trend='단일'; else { var fd=(+flow[flow.length-1][1]||0)-(+flow[0][1]||0); trend= fd>5?'상승':(fd<-5?'하강':'유지'); }
-  repOab.sort(function(a,b){ return (+a.no||0)-(+b.no||0); });   // 오답 문항 오름차순
-  var courseName=(m&&COURSE_NAME[m.courseId])||COURSE_NAME[NLW.course]||'';
+  repOab.sort(function(a,b){ return ((+a.w||0)-(+b.w||0))||((+a.no||0)-(+b.no||0)); });   // 회차, 문항 오름차순
+  var courseName=(_cid&&COURSE_NAME[_cid])||(m&&COURSE_NAME[m.courseId])||'';
   var missW=[]; if(TOTR>0){ for(var _mw=1;_mw<=TOTR;_mw++){ if(weeks.indexOf(_mw)<0) missW.push(_mw); } }   // §5 미제출 회차
   var _clab={}; (ALL_DATA||[]).forEach(function(r){ if(String(r.courseId)!==_cid) return; var _w=+val(r,'week','주차')||0; if(!_w||_clab[_w]) return; var _L=String(val(r,'weekLabel','')||''); if(_L) _clab[_w]=_L.split('·')[0].trim(); });   // 회차 실제 라벨(예: '2주차 (2)') — 주차번호만 쓰면 '5주차' 식 오표기
   var missLabels=missW.map(function(w){ return (_clab[w]||(w+'주차')); });
   var noData=(subs.length===0)||(totalQ===0&&correctQ===0&&wrongN===0);   // 숙제 검사 시스템 응시 기록/채점 데이터 없음 → 미제출(정답률 계산·서술 생성 금지)
-  return { name:name, m:m, noData:noData, courseName:courseName, totalQ:totalQ, correctQ:correctQ, wrongN:wrongN, avgRate:avgRate, trend:trend,
+  return { name:name, m:m, cid:_cid, noData:noData, courseName:courseName, totalQ:totalQ, correctQ:correctQ, wrongN:wrongN, avgRate:avgRate, weekAvgRate:weekAvgRate, trend:trend,
     n:n, 완수율:완수율, complete:complete, partial:partial, onTime:onTime, units:units, unitsLow:unitsLow, flow:flow, TOTR:TOTR, missingWeeks:missW, missingLabels:missLabels,
-    weakNames:weakNames, strongNames:strongNames, repOab:repOab, cmp:cmp, cls완수:cls완수, tag:tag };
+    weakNames:weakNames, strongNames:strongNames, repOab:repOab, cmp:cmp, cls완수:cls완수, tag:tag,
+    rateAll:rateAll, clsRateAll:_crA, clsRounds:clsRounds, rounds:rounds, roundsOmitted:roundsOmitted, areaBars:areaBars, bestArea:bestArea };
 }
 // 자동 초안 텍스트(편집 가능)
 function nlDrafts_(d){
@@ -1303,7 +1569,7 @@ function nlDrafts_(d){
   var st=d.strongNames.slice(0,2).map(shortA).join(', ')||'기본 개념';
   var w0=shortA(d.weakNames[0]||'세부 영역'), w2=shortA(d.weakNames[2]||d.weakNames[1]||'세부 개념');
   var rateCmp=(d.cmp&&d.cmp[0]&&d.cmp[0].delta)?d.cmp[0].delta:'';
-  var ratePhrase = !rateCmp ? '준수한 수준이며' : (rateCmp.indexOf('동일')>=0 ? '반 평균과 같은 수준이며' : rateCmp.replace('높음','높으며').replace('낮음','낮으며'));
+  var ratePhrase = !rateCmp ? '준수한 수준이며' : (/동일|같음/.test(rateCmp) ? '반 평균과 같은 수준이며' : rateCmp.replace('높음','높으며').replace('낮음','낮으며'));
   // ── 성취 구간 분기 체계: ①<60 회복 ②60~84 재정비 ③≥85 세부실수 + 오답소수/완수율낮음 특수 ──
   var nm=d.name, TQ=d.totalQ, CQ=d.correctQ, R=d.avgRate, WN=d.wrongN;
   var band = R<60 ? 1 : (R<85 ? 2 : 3);
@@ -1311,10 +1577,10 @@ function nlDrafts_(d){
   var lowComp = compGap >= 25;                 // 완수율이 반평균보다 크게 낮음(범위 미완)
   var fewWrong = WN>0 && WN<=3;                // 오답 소수 → 경향 대신 '이번 오답 확인'
   var feat;
-  if(lowComp) feat = nm+' 학생은 제출한 과제에서 '+TQ+'문항 가운데 '+CQ+'문항을 맞혔습니다. 주차 평균 정답률은 '+R+'%로 '+ratePhrase+', 풀어 온 범위에서의 정확도는 안정적입니다. 다만 이번 기간 과제 완수율은 '+d['완수율']+'%로 반 평균보다 '+compGap+'%p 낮아, 남은 범위를 끝까지 채우는 것이 먼저입니다. 정확도가 이미 확보된 상태이므로, 남은 과제 범위를 끝까지 풀어 오는 것만으로도 성취가 눈에 띄게 올라갈 수 있습니다.';
-  else if(band===1) feat = nm+' 학생은 이번 과제를 정해진 범위까지 빠짐없이 제출했고, 전체 '+TQ+'문항 가운데 '+CQ+'문항을 맞혔습니다. 주차 평균 정답률은 '+R+'%로 '+ratePhrase+', 문항을 푸는 과정에서 개념이 정확히 떠오르지 않은 지점이 여러 곳에서 확인됩니다. 지금은 문제 수를 늘리기보다, 틀린 문항에 걸린 개념을 하나씩 다시 정리하고 같은 개념이 다른 자료에서 어떻게 물어지는지 확인하는 과정이 먼저 필요합니다.';
-  else if(band===3) feat = nm+' 학생은 이번 과제를 빠짐없이 제출했고, 전체 '+TQ+'문항 가운데 '+CQ+'문항을 맞혔습니다. 주차 평균 정답률은 '+R+'%로 '+ratePhrase+', 개념 이해와 적용은 이미 안정적인 수준입니다. 남은 오답 '+WN+'문항은 개념을 몰라서라기보다, 조건이 둘 이상 걸린 선지에서 검토를 한 단계 일찍 멈춘 데서 나왔습니다. 지금 필요한 것은 새로운 학습량이 아니라, 정답을 고른 뒤 나머지 선지의 탈락 근거까지 확인하는 마무리 절차입니다.';
-  else feat = nm+' 학생은 이번 과제를 빠짐없이 제출했고, 전체 '+TQ+'문항 가운데 '+CQ+'문항을 맞혔습니다. 주차 평균 정답률은 '+R+'%로 '+ratePhrase+', 기본 개념을 이해하고 문제에 적용하는 힘은 확인됩니다. 이번 오답은 특정 단원의 지식이 크게 부족해서라기보다, 여러 조건을 함께 살펴야 하는 문항에서 판단 기준을 끝까지 대조하지 못한 데서 주로 나타났습니다. 따라서 새로운 내용을 많이 더하기보다, 이미 알고 있는 개념을 실제 자료와 선지에 정확히 연결하는 연습이 우선입니다.';
+  if(lowComp) feat = nm+' 학생은 제출한 과제에서 '+TQ+'문항 가운데 '+CQ+'문항을 맞혔습니다. 전체 정답률은 '+R+'%로 '+ratePhrase+', 풀어 온 범위에서의 정확도는 안정적입니다. 다만 이번 기간 과제 완수율은 '+d['완수율']+'%로 반 평균보다 '+compGap+'%p 낮아, 남은 범위를 끝까지 채우는 것이 먼저입니다. 정확도가 이미 확보된 상태이므로, 남은 과제 범위를 끝까지 풀어 오는 것만으로도 성취가 눈에 띄게 올라갈 수 있습니다.';
+  else if(band===1) feat = nm+' 학생은 이번 과제를 정해진 범위까지 빠짐없이 제출했고, 전체 '+TQ+'문항 가운데 '+CQ+'문항을 맞혔습니다. 전체 정답률은 '+R+'%로 '+ratePhrase+', 문항을 푸는 과정에서 개념이 정확히 떠오르지 않은 지점이 여러 곳에서 확인됩니다. 지금은 문제 수를 늘리기보다, 틀린 문항에 걸린 개념을 하나씩 다시 정리하고 같은 개념이 다른 자료에서 어떻게 물어지는지 확인하는 과정이 먼저 필요합니다.';
+  else if(band===3) feat = nm+' 학생은 이번 과제를 빠짐없이 제출했고, 전체 '+TQ+'문항 가운데 '+CQ+'문항을 맞혔습니다. 전체 정답률은 '+R+'%로 '+ratePhrase+', 개념 이해와 적용은 이미 안정적인 수준입니다. 남은 오답 '+WN+'문항은 개념을 몰라서라기보다, 조건이 둘 이상 걸린 선지에서 검토를 한 단계 일찍 멈춘 데서 나왔습니다. 지금 필요한 것은 새로운 학습량이 아니라, 정답을 고른 뒤 나머지 선지의 탈락 근거까지 확인하는 마무리 절차입니다.';
+  else feat = nm+' 학생은 이번 과제를 빠짐없이 제출했고, 전체 '+TQ+'문항 가운데 '+CQ+'문항을 맞혔습니다. 전체 정답률은 '+R+'%로 '+ratePhrase+', 기본 개념을 이해하고 문제에 적용하는 힘은 확인됩니다. 이번 오답은 특정 단원의 지식이 크게 부족해서라기보다, 여러 조건을 함께 살펴야 하는 문항에서 판단 기준을 끝까지 대조하지 못한 데서 주로 나타났습니다. 따라서 새로운 내용을 많이 더하기보다, 이미 알고 있는 개념을 실제 자료와 선지에 정확히 연결하는 연습이 우선입니다.';
   var commonTitle, common;
   if(fewWrong){ commonTitle='이번 오답 확인'; common='이번 과제에서 살펴본 오답은 '+WN+'문항으로, 수가 적어 경향으로 볼 단계는 아닙니다. 개념을 알고 있어도 실제 자료에서 조건을 확인하는 단계를 건너뛰면 놓치기 쉬운 유형이었습니다. 다음 회차에서 같은 조건이 걸린 문항을 어떻게 처리하는지 함께 확인하겠습니다.'; }
   else { commonTitle='오답에서 확인된 공통 경향';
@@ -1343,79 +1609,158 @@ function nlDrafts_(d){
     warm: '안녕하세요, '+d.name+' 학생 학부모님. '+BRAND+'입니다. 이번 과제 결과와 수업에서 관찰한 '+d.name+' 학생의 학습 모습을 전해 드립니다.\n\n'+d.name+' 학생은 최근 과제를 성실히 수행했고, 전체 '+d.totalQ+'문항 가운데 '+d.correctQ+'문항을 맞혔습니다. 맡은 학습을 꾸준히 이어 가는 힘은 '+d.name+' 학생이 이미 갖고 있는 분명한 장점입니다.\n\n이번 오답을 살펴보면 개념을 전혀 몰라서 틀렸다기보다, 알고 있는 기준을 실제 자료와 선지에 끝까지 적용하는 과정에서 실수가 나타났습니다. 특히 여러 조건을 동시에 살펴야 하는 문항에서 판단이 흔들렸습니다.\n\n이는 새로운 개념을 많이 외워야 한다는 뜻이 아닙니다. 발문에서 요구하는 조건을 먼저 표시하고, 각 선지를 선택하거나 제외한 근거를 하나씩 확인하는 습관이 더해지면 지금의 개념 이해가 실제 정답으로 더 안정적으로 이어질 수 있습니다. 오답을 다시 볼 때도 정답만 확인하기보다 ‘내가 놓친 조건이 무엇이었는지’를 한 줄로 남기는 것이 도움이 됩니다.\n\n'+d.name+' 학생은 과제를 성실하게 수행하고 틀린 이유를 돌아볼 수 있는 학생입니다. 현재의 성실함에 이러한 점검 습관이 더해지면 다음 과제에서는 보다 안정적인 결과가 나타날 것으로 기대합니다.'
   };
 }
-// 4면 생성 (d=gather, t=편집된 텍스트)
-function nlBuildV3_(d,t){
-  // 미제출(숙제 검사 시스템 미응시): 4면 틀은 그대로 두고, 데이터가 들어갈 자리에만 '미제출' 안내를 넣어 점수·서술 조작을 막는다(틀 자체를 없애지 않음).
-  var MJ = !!(d && d.noData);
-  var mjBox = function(msg){ return '<div style="padding:15px 18px;border:1px solid var(--border-line);border-left:3px solid #d68a8a;border-radius:9px;background:#fbf2f2"><div style="font-size:.92rem;font-weight:700;color:#b5433a;margin-bottom:5px">미제출</div><div style="font-size:.85rem;color:#6f5a52;line-height:1.7">'+esc(msg)+'</div></div>'; };
-  var dd=new Date(), dot=dd.getFullYear()+'. '+(dd.getMonth()+1)+'. '+dd.getDate()+'.', ko=dd.getFullYear()+'년 '+(dd.getMonth()+1)+'월 '+dd.getDate()+'일';
-  var sm=function(x){return '<span style="font-size:.78rem;color:#7b8190;font-weight:400">'+x+'</span>';};
-  // 1면
-  var stats = MJ ? mjBox(d.name+' 학생은 숙제 검사 시스템 응시 기록이 없어 정답률과 완수율 등 이번 회차 데이터가 없습니다. 학생이 시스템에 접속해 완료 여부와 오답을 입력하면 아래 항목이 채워집니다.') : ('<div class="nlp-stats" style="margin-bottom:13px">'
-    +nlV3Stat_(d.correctQ+' '+sm('/ '+d.totalQ),'맞은 문항','오답 '+d.wrongN+'개')
-    +nlV3Stat_(d.avgRate+'%','주차 평균 정답률','추세 '+(d.trend||'유지'))
-    +nlV3Stat_(d.n+sm('회'),'제출 회차',(d.missingLabels&&d.missingLabels.length)? d.missingLabels.join(', ')+' 미제출' : '전 회차 제출')
-    +nlV3Stat_(d.완수율+'%','과제 완수율',(d.cls완수!=null?'반 평균 '+d.cls완수+'%':'완료 '+d.complete+'회'))+'</div>');
-  var flowBox=(d.flow&&d.flow.length<=1)?'<div style="color:#9a958a;font-size:.82rem;text-align:center;padding:34px 0">회차가 누적되면 표시됩니다</div>':nlV3Line_(d.flow);
-  var grid= MJ ? '' : ('<div class="nlp-grid2" style="margin-bottom:14px"><div class="nlp-card" style="padding:10px 14px"><div class="nlp-card-t">최근 과제 수행 흐름</div>'+flowBox+'</div>'
-    +'<div class="nlp-card" style="padding:10px 14px"><div class="nlp-card-t">단원별 수행 안정도</div><div style="padding:6px 2px 2px">'+d.unitsLow.map(function(u){return nlV3HBar_(u.unit,u.rate,u.rate+'%');}).join('')+'</div></div></div>');
-  var cmpRows=d.cmp.map(function(c){ return '<tr><td style="padding:9px 6px;color:#3a4154;font-size:.85rem;border-bottom:1px solid rgba(28,44,82,.07)">'+esc(c.label)+'</td><td style="padding:9px 6px;text-align:right;color:#1c2c52;font-weight:700;font-size:.9rem;border-bottom:1px solid rgba(28,44,82,.07)">'+esc(c.mine)+'</td><td style="padding:9px 6px;text-align:right;color:#8a8676;font-size:.85rem;border-bottom:1px solid rgba(28,44,82,.07)">'+esc(c.avg)+(c.delta?'<div style="font-size:.72rem;color:#9a958a;margin-top:1px;font-weight:400">'+esc(c.delta)+'</div>':'')+'</td></tr>'; }).join('');
-  var cmpTbl= MJ ? '' : ('<div class="nlp-sec-t" style="margin-bottom:9px">반 평균과 비교한 위치 <span style="font-weight:400;color:#9a958a;font-size:.76rem">— 석차가 아닌, 같은 과제 수행 학생 평균 대비</span></div>'
-    +'<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:6px;font-size:.72rem;color:#7b8190;border-bottom:1px solid rgba(28,44,82,.16)">항목</th><th style="text-align:right;padding:6px;font-size:.72rem;color:#1c2c52;border-bottom:1px solid rgba(28,44,82,.16)">'+esc(d.name)+'</th><th style="text-align:right;padding:6px;font-size:.72rem;color:#7b8190;border-bottom:1px solid rgba(28,44,82,.16)">반 평균</th></tr></thead><tbody>'+cmpRows+'</tbody></table>'
-    +'<div style="font-size:.68rem;color:#9a958a;margin-top:6px;line-height:1.5">※ 단원별 정답률은 해당 학생이 수행한 단원 기준이며, 반 평균도 같은 단원을 수행한 학생 기준입니다.</div>');
-  var logo=LOGO_NAVY_URL||LOGO_URL||'';
-  var p1=nlV3Page_('<div class="nlp-head" style="padding-bottom:10px;margin-bottom:12px">'+(logo?'<img class="nlp-logo" src="'+logo+'" style="width:140px;margin-bottom:8px">':'')+'<div class="nlp-title">가정통신문</div><div class="nlp-brand">'+esc(BRAND)+'</div></div>'
-    +'<div class="nlp-meta" style="margin-bottom:10px"><span><b style="color:#1c2c52">'+esc(d.name)+' 학생 학부모님</b> 귀하</span><span>'+dot+'</span></div>'
-    +'<div class="nlp-greet" style="margin-bottom:13px;padding:10px 15px;line-height:1.7">안녕하세요, '+esc(d.name)+' 학생 학부모님. '+esc(BRAND)+'입니다. 최근 과제 제출 데이터와 수업에서 관찰한 '+esc(d.name)+' 학생의 현재 학습 상태, 그리고 다음 학습에서 신경 쓰면 좋을 부분을 정리해 전해 드립니다.</div>'
-    +'<div class="nlp-sec-t" style="margin-bottom:9px">'+esc(d.name)+' 학생 학습 데이터 리포트</div>'+stats+grid+cmpTbl);
-  // 2면 오답 분석
-  var oabSec= MJ ? ('<div class="nlp-sec-t" style="margin-bottom:9px">이번 달 오답 들여다보기</div>'+mjBox('제출과 채점 데이터가 없어 이번 회차의 오답 분석을 표시하지 않습니다. 학생이 완료 여부와 오답을 입력하면 문항별 진단이 생성됩니다.')) : ('<div class="nlp-sec-t" style="margin-bottom:9px">이번 달 오답 들여다보기 <span style="font-weight:400;color:#9a958a;font-size:.78rem">— 대표 '+d.repOab.length+'문항</span></div>'+d.repOab.map(nlV3Oab_).join(''));
-  var dnaSec= MJ ? '' : ('<div class="nlp-diag" style="margin-bottom:10px"><div class="h" style="margin-bottom:8px">'+esc(t.commonTitle||'오답에서 확인된 공통 경향')+'</div><div style="font-size:.85rem;color:#3a4154;line-height:1.72;white-space:pre-wrap">'+esc(t.common)+'</div></div>');
-  var sig= MJ ? '' : ('<div class="nlp-sec-t" style="margin-bottom:10px">이번 회차 점검</div><div style="display:flex;gap:12px">'
-    +'<div style="flex:1;background:rgba(95,143,110,.1);border:1px solid rgba(63,122,89,.3);border-radius:9px;padding:12px 14px"><div style="font-size:.8rem;font-weight:700;color:#3f7a59;margin-bottom:7px">이번 회차에서 확인된 점</div><ul style="margin:0;padding-left:16px;font-size:.8rem;color:#3a4154;line-height:1.7">'+t.checked.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>'
-    +'<div style="flex:1;background:rgba(176,141,87,.1);border:1px solid rgba(176,141,87,.35);border-radius:9px;padding:12px 14px"><div style="font-size:.8rem;font-weight:700;color:#a9802f;margin-bottom:7px">다음 회차에서 확인할 점</div><ul style="margin:0;padding-left:16px;font-size:.8rem;color:#3a4154;line-height:1.7">'+t.tocheck.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div></div>');
-  var p2=nlV3Page_(nlV3Head_('오답 분석',esc(d.name)+' 학생 · '+esc(BRAND))+oabSec+dnaSec+sig);
-  // 3면 해석·처방·가정연계
-  var tag='<div style="background:linear-gradient(90deg,#1c2c52,#33456f);border-radius:10px;padding:13px 20px;color:#f4efe4;margin-bottom:9px"><div style="font-size:.72rem;letter-spacing:2px;color:#c9b487;margin-bottom:4px">이번 과제에서 본 학습 단계</div><div style="font-family:\'Noto Serif KR\';font-size:1.05rem;font-weight:700;letter-spacing:.5px">'+esc(t.tag)+'</div></div>';
-  var sec=function(h,b){return '<div style="margin-bottom:9px"><div class="nlp-sec-t" style="margin-bottom:7px">'+h+'</div>'+b+'</div>';};
-  var presc='<ol style="margin:0;padding-left:20px;font-size:.86rem;color:#3a4154;line-height:1.72">'+t.presc.split('\n').filter(Boolean).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>';
-  var obs='<div style="background:#fffdf8;border:1px solid rgba(28,44,82,.1);border-left:3px solid #b08d57;border-radius:9px;padding:11px 15px"><div style="font-weight:700;color:#1c2c52;font-size:.88rem;margin-bottom:7px">가정에서 이렇게 확인해 주세요</div><div style="font-size:.86rem;color:#3a4154;line-height:1.72;white-space:pre-wrap">'+esc(t.obs)+'</div></div>';
-  var cs=t.consult||{}; var cRow=function(k,v){return '<div style="display:flex;gap:10px;font-size:.85rem;line-height:1.75;margin-bottom:7px"><div style="flex:0 0 60px;color:#2c4a6e;font-weight:700">'+k+'</div><div style="flex:1;color:#26303f">'+v+'</div></div>';};
-  var cRows='';
-  if(cs.curr) cRows+=cRow('현황',esc(cs.curr));
-  if(cs.goal) cRows+=cRow('목표',esc(cs.goal));
-  if(cs.plan){ var pl=String(cs.plan).split('\n').map(function(x){return x.trim();}).filter(Boolean); if(pl.length) cRows+=cRow('학습 계획','<ul style="margin:0;padding-left:16px;line-height:1.7">'+pl.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'); }
-  var consultBlock=cRows?'<div style="margin-bottom:15px;background:#eef2f8;border:1px solid #cdd9ea;border-radius:10px;padding:14px 18px 15px"><div class="nlp-sec-t" style="margin-bottom:11px;color:#1f3a5f;border-bottom:2px solid #2c4a6e;padding-bottom:6px">학습 상담과 목표 <span style="background:#2c4a6e;color:#fff;font-size:.62rem;font-weight:700;border-radius:12px;padding:2px 8px;margin-left:6px;vertical-align:2px">이번 상담 반영</span></div>'+cRows+'</div>':'';
-  var profIn = gatonFor_(d.name) ? nlProfileBlock_(d.name,true) : '';
-  // 성향 블록이 있으면 3쪽이 이미 꽉 참 → 상담 블록은 4쪽으로 이동(잘림 방지). 성향 없으면 3쪽에 둠.
-  var consultOn3 = consultBlock && !profIn, consultOn4 = consultBlock && profIn;
-  var p3=nlV3Page_(nlV3Head_('학습 해석과 처방, 가정 연계',esc(d.name)+' 학생 · '+esc(BRAND))+profIn+(MJ ? (mjBox('제출과 채점 데이터가 없어 이번 회차의 학습 해석과 처방은 표시하지 않습니다. 제출이 확인되면 데이터를 바탕으로 제공합니다.')+(consultOn3?consultBlock:'')) : (tag+sec('데이터로 본 학습 특징','<div style="font-size:.86rem;color:#3a4154;line-height:1.8;white-space:pre-wrap">'+esc(t.feat)+'</div>')+sec('다음 과제에서 신경 쓸 순서',presc)+(consultOn3?consultBlock:'')+sec('학부모님께 드리는 관찰 포인트',obs))));
-  // 4면 종합 의견
-  var p4=nlV3Page_(nlV3Head_('가정통신문',esc(BRAND))+(consultOn4?consultBlock:'')+'<div class="nlp-sec-t" style="margin-bottom:'+(consultOn4?12:18)+'px">'+esc(d.name)+' 학생 종합 의견</div><div class="nlp-comment"'+(consultOn4?' style="line-height:1.82"':'')+'>'+(MJ?'':esc(t.warm))+'</div><div class="nlp-sign"><div class="d">'+ko+'</div><div class="b">'+esc(BRAND)+'<span style="display:inline-block;width:20px"></span>'+esc(TEACHER)+'<span style="display:inline-block;width:7px"></span><span style="font-size:.88rem;color:#737a88;font-weight:400">드림</span></div></div>',true);
-  // 3쪽에 성향 진단(6축·상담)을 해석·처방·관찰과 함께 통합 → 총 4쪽.
-  return '<div id="nlPages">'+p1+p2+p3+p4+'</div>';
+// 네이비 3쪽 생성(d=nlGatherV3_, t=nlNavyTexts_). 채점 기록이 없으면 그래프와 오답 칸을 빼고 2쪽.
+// 머리 둘째 줄: MEXX 단과는 공식 명칭 「MEXX 고N 단과 국어 김가경T / ○○반」(한티 금지), 그 밖은 기관명과 강좌명
+function nlNvSubLine_(d){
+  var cid=String(d.cid||''), m=cid.match(/^hanti-dan-h(\d)/);
+  if(m){
+    var cls=/suneung/.test(cid)?'수능 국어반':(/hwaeon/.test(cid)?'화법과 언어반':String(d.courseName||'').replace(/^MEXX\s*단과\s*고\d\s*/,''));
+    return nlTx_('MEXX 고'+m[1]+' 단과 국어 김가경T')+(cls?' &nbsp;/&nbsp; '+nlTx_(cls):'');
+  }
+  return nlTx_(BRAND+' '+TEACHER)+(d.courseName?' &nbsp;/&nbsp; '+nlTx_(d.courseName):'');
 }
+function nlNvPage_(title,d,inner){
+  var logo=LOGO_NAVY_URL||LOGO_URL||'';
+  return '<div class="nv-page"><div class="nv-body"><div class="nv-head">'+(logo?'<img src="'+logo+'" alt="">':'')
+    +'<div class="nv-ht"><div class="t">'+nlTx_(title)+'</div><div class="s">'+nlNvSubLine_(d)+'</div></div></div>'
+    +inner+'</div><div class="nv-foot">국어, 가뿐하게! 경쾌하게! 가경T</div></div>';
+}
+function nlNvBar_(label,pct,right,cls){
+  pct=Math.max(0,Math.min(100,+pct||0));
+  return '<div class="nv-bar"><div class="nv-bl"><span>'+nlTx_(label)+'</span><b>'+right+'</b></div><div class="nv-bt"><div style="width:'+pct+'%"></div>'
+    +(cls!=null?'<i style="left:'+Math.max(0,Math.min(100,cls))+'%"></i>':'')+'</div></div>';
+}
+function nlNavyBuild_(d,t){
+  var MJ=!!(d&&d.noData), N=nlTx_(d.name), ko=nlKoDate_();
+  var tile=function(big,label,sub){ return '<div class="nv-tile"><div class="v">'+big+'</div><div class="l">'+label+'</div><div class="s">'+nlTx_(sub)+'</div></div>'; };
+  var R=d.rateAll!=null?d.rateAll:d.avgRate;
+  var tiles = MJ
+    ? tile('—','맞은 문항','채점 기록 없음')+tile('—','전체 정답률',d.clsRateAll!=null?'반 평균 '+d.clsRateAll+'%':'')
+      +tile(String(d.n||0)+(d.TOTR>0?'<small> / '+d.TOTR+'회</small>':'<small>회</small>'),'검사 회차',d.clsRounds!=null?'반 평균 '+d.clsRounds+'회':'')
+      +tile('—','과제 해결 정도',d.cls완수!=null?'반 평균 '+d.cls완수+'%':'')
+    : tile(d.correctQ+'<small> / '+d.totalQ+'</small>','맞은 문항','오답 '+d.wrongN+'문항')
+      +tile(R+'%','전체 정답률',d.clsRateAll!=null?'반 평균 '+d.clsRateAll+'%':'')
+      +tile(String(d.n||0)+(d.TOTR>0?'<small> / '+d.TOTR+'회</small>':'<small>회</small>'),'검사 회차',d.clsRounds!=null?'반 평균 '+d.clsRounds+'회':'')
+      +tile(d['완수율']+'%','과제 해결 정도',d.cls완수!=null?'반 평균 '+d.cls완수+'%':'');
+  // 배부한 숙제 표
+  var rounds=d.rounds||[];
+  var rows=rounds.map(function(r){ var s=r.stu, res, rc, clsTxt=(r.cls!=null?r.cls+'%':'—');
+    if(!s) res='검사 기록 없음';
+    else if(!(s.tot>0)) res='채점 기록 없음';
+    else if(s.solve>=100) res=((r.assigned&&r.assigned>=s.tot)?r.assigned:s.tot)+'문항 모두 풀이';
+    else res=((r.assigned&&r.assigned>s.tot)?(r.assigned+'문항 중 '+s.tot+'문항 풀이'):(s.tot+'문항 풀이'))+'<br><span class="nv-sub">과제 해결 정도 '+s.solve+'%</span>';
+    if(s&&s.tot>0) rc='<td class="nv-num nv-strong">'+s.rate+'%</td><td class="nv-num">'+clsTxt+(r.cls!=null?'<br><span class="nv-sub">'+nlRel_(s.rate,r.cls)+'</span>':'')+'</td>';
+    else rc='<td class="nv-num nv-muted">—</td><td class="nv-num">'+clsTxt+'</td>';
+    var sub=[r.range,(r.assigned?r.assigned+'문항':'')].filter(Boolean).join(', ');
+    return '<tr><td><b>'+nlTx_(r.title)+'</b>'+(sub?'<br><span class="nv-sub">'+nlTx_(sub)+'</span>':'')+'</td><td>'+res+'</td>'+rc+'</tr>'; }).join('');
+  var tbl=rounds.length?('<table class="nv-tbl'+(rounds.length>4?' nv-compact':'')+'"><thead><tr><th>배부한 숙제</th><th>검사 결과</th><th class="nv-num">정답률</th><th class="nv-num">반 평균 정답률</th></tr></thead><tbody>'+rows+'</tbody></table>'):'';
+  // 회차별 정답률 + 영역별 수행 안정도(세로선 = 반 평균)
+  var flow=rounds.filter(function(r){return r.stu&&r.stu.tot>0;}).map(function(r){ return nlNvBar_(r.title+(r.range?' ('+r.range+')':''),r.stu.rate,r.stu.rate+'%',r.cls); }).join('')
+    || '<div class="nv-empty">숙제 검사 프로그램에 채점 기록이 쌓이면 표시됩니다.</div>';
+  var abars=(d.areaBars||[]).map(function(a){ return nlNvBar_(a.a,a.acc,a.acc+'%',a.cls); }).join('')
+    || '<div class="nv-empty">채점 기록이 쌓이면 영역별 정답률이 표시됩니다.</div>';
+  var panels='<div class="nv-grid2"><div class="nv-card"><div class="nv-ct">회차별 정답률 <span>세로선은 반 평균</span></div>'+flow+'</div>'
+    +'<div class="nv-card"><div class="nv-ct">영역별 수행 안정도 <span>검사한 회차 합산, 세로선은 반 평균</span></div>'+abars+'</div></div>';
+  var cmpTbl='<div class="nv-h2">반 평균과 비교한 위치 <span>석차가 아닌, 같은 숙제를 채점한 학생 평균 대비</span></div>'
+    +'<table class="nv-tbl"><thead><tr><th>항목</th><th class="nv-num">'+N+'</th><th class="nv-num">반 평균</th><th class="nv-num">차이</th></tr></thead><tbody>'
+    +(d.cmp||[]).map(function(c){ return '<tr><td>'+nlTx_(c.label)+'</td><td class="nv-num nv-strong">'+nlTx_(c.mine)+'</td><td class="nv-num">'+nlTx_(c.avg)+'</td><td class="nv-num nv-sub">'+nlTx_(c.delta)+'</td></tr>'; }).join('')
+    +'</tbody></table>';
+  var cnt=rounds.filter(function(r){return r.clsN>0;}).map(function(r){return r.title+' '+r.clsN+'명';});
+  var note='<div class="nv-note">정답률은 푼 문항을 모두 합해 계산했고, 반 평균은 같은 회차에 숙제 검사 프로그램으로 채점 결과를 입력한 학생 기준입니다'+(cnt.length?'('+nlTx_(cnt.join(', '))+')':'')+'.'
+    +(d.roundsOmitted?' 표에는 최근 '+rounds.length+'회차만 실었고, 앞선 '+d.roundsOmitted+'회차는 숫자 상자와 비교 표의 합계에 들어 있습니다.':'')+'</div>';
+  // 회차별로 확인한 점(조교 피드백)
+  var boxes=rounds.map(function(r){ var tx=d.cid?nlTaFor_(d.cid,r.w,d.name):''; if(!tx) return '';
+    return '<div class="nv-rbox"><div class="nv-rhead">'+nlTx_(r.title)+' 숙제'+(r.range?' <span>'+nlTx_(r.range)+'</span>':'')+'</div><p>'+nlTx_(tx)+'</p></div>'; }).join('');
+  var secRound=boxes?('<div class="nv-sec-round"><div class="nv-h2">회차별로 확인한 점 <span>조교 숙제 검사와 검사 뒤 학생에게 전한 내용</span></div><div class="nv-rgrid">'+boxes+'</div></div>'):'';
+  var p1=nlNvPage_('가정통신문',d,
+    '<div class="nv-meta"><span><b>'+N+' 학생 학부모님</b> 귀하</span><span>'+ko+'</span></div>'
+    +'<p class="nv-greet">안녕하세요, '+N+' 학생 학부모님. '+nlTx_(BRAND)+'입니다. 최근 과제 제출 데이터와 수업에서 관찰한 '+N+' 학생의 현재 학습 상태, 그리고 다음 학습에서 신경 쓰면 좋을 부분을 정리해 전해 드립니다.</p>'
+    +'<div class="nv-h2">'+N+' 학생 학습 데이터 리포트</div><div class="nv-tiles">'+tiles+'</div>'+tbl
+    +(MJ ? ('<div class="nv-empty box">'+N+' 학생은 숙제 검사 프로그램에 채점 기록이 없어 정답률과 과제 해결 정도, 오답 분석은 싣지 않았습니다. 학생이 숙제 검사에 응답하면 이 자리에 결과가 채워집니다.</div>'+secRound)
+         : (panels+cmpTbl+note)));
+  // 2쪽: 오답 분석과 회차 점검
+  var p2='';
+  if(!MJ){
+    var oab=(d.repOab||[]).map(function(o){ var qb=(NL_QB[d.cid+'|'+o.w]||{})[String(o.no)]||{}, ri=nlRoundInfo_(d.cid,o.w);
+      var setl=[qb.tag,qb.work].filter(Boolean).join(' ');
+      return '<div class="nv-oab"><div class="nv-oh"><b>'+nlTx_(qb.label||(o.no+'번'))+'</b><span>'+nlTx_(ri.title+' 숙제'+(setl?', '+setl:''))+'</span>'+(o.area?'<em>'+nlTx_(o.area)+'</em>':'')+'</div>'
+        +(o.rem?'<div class="nv-rem"><span>보완 방향</span>'+nlTx_(o.rem)+'</div>':'')+'</div>'; }).join('')
+      || '<div class="nv-empty box">틀린 문항이 없거나 문항별 기록이 없어 대표 오답은 싣지 않았습니다.</div>';
+    var li=function(a){ return (a||[]).map(function(x){return '<li>'+nlTx_(x)+'</li>';}).join(''); };
+    p2=nlNvPage_('오답 분석과 회차 점검',d,
+      secRound
+      +'<div class="nv-h2">이번 달 오답 들여다보기 <span>대표 '+((d.repOab||[]).length)+'문항</span></div>'+oab
+      +'<div class="nv-diag"><div class="nv-dt">'+nlTx_(t.commonTitle||'오답에서 확인된 공통 경향')+'</div><p>'+nlTx_(t.common)+'</p></div>'
+      +'<div class="nv-h2">이번 시즌 점검</div><div class="nv-two"><div class="nv-ok"><div class="nv-dt">이번 점검에서 확인된 점</div><ul>'+li(t.checked)+'</ul></div>'
+      +'<div class="nv-chk"><div class="nv-dt">앞으로 스스로 확인하면 좋을 점</div><ul>'+li(t.tocheck)+'</ul></div></div>');
+  }
+  // 3쪽: 학습 해석과 처방, 가정 연계(종합 의견 포함)
+  var cs=t.consult||{}, crow=function(k,v){ return '<div class="nv-crow"><b>'+k+'</b><div>'+v+'</div></div>'; }, cr='';
+  if(cs.curr) cr+=crow('현황',nlTx_(cs.curr));
+  if(cs.goal) cr+=crow('목표',nlTx_(cs.goal));
+  if(cs.plan){ var pl=String(cs.plan).split('\n').map(function(x){return x.trim();}).filter(Boolean); if(pl.length) cr+=crow('학습 계획','<ul>'+pl.map(function(x){return '<li>'+nlTx_(x)+'</li>';}).join('')+'</ul>'); }
+  var consult=cr?('<div class="nv-consult"><div class="nv-dt">학습 상담과 목표<em>이번 상담 반영</em></div>'+cr+'</div>'):'';
+  var prof=nlNvProfile_(d.name);
+  var presc=String(t.presc||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);
+  var opSec='<div class="nv-h2">'+N+' 학생 종합 의견</div><p class="nv-op">'+nlTx_(t.warm)+'</p>'
+    +'<div class="nv-sign"><div>'+ko+'</div><div class="b">'+nlTx_(BRAND)+' 드림</div></div>';
+  var p3=nlNvPage_('학습 해석과 처방, 가정 연계',d, MJ
+    ? ('<div class="nv-empty box" style="margin-top:0">제출과 채점 데이터가 없어 이번 회차의 학습 해석과 처방은 싣지 않았습니다. 제출이 확인되면 데이터를 바탕으로 정리해 드리겠습니다.</div>'+prof+consult+opSec)
+    : ('<div class="nv-stage"><div class="sk">이번 과제에서 본 학습 단계</div><div class="sv">'+nlTx_(t.tag)+'</div></div>'
+      +'<div class="nv-h2">데이터로 본 학습 특징</div><p class="nv-bodytx">'+nlTx_(t.feat)+'</p>'
+      +'<div class="nv-h2">앞으로 공부할 때 신경 쓸 순서</div><ol class="nv-next">'+presc.map(function(x){return '<li>'+nlTx_(x)+'</li>';}).join('')+'</ol>'
+      +prof+consult+opSec));
+  var html='<div id="nlPages" data-gaton="'+NL_NAVY_VER+'">'+p1+p2+p3+'</div>';
+  // (build2.py의 전각 괄호 반각 조정 halt는 html2canvas가 여는 괄호를 지워 버려 넣지 않는다)
+  return html.replace(/\s*·\s*/g,', ');
+}
+// 쪽마다 넘침을 재고 단계적으로 줄인다: 촘촘하게 → (2쪽) 오래된 회차 상자 빼기 → 더 촘촘하게 → 가장 촘촘하게 → (3쪽) 성향 진단을 2쪽 끝으로
+function nlNavyOver_(pg){ var b=pg&&pg.querySelector('.nv-body'); return !!b && b.scrollHeight>b.clientHeight+1; }
+function nlNavyFit_(root){
+  var pages=[].slice.call(root.querySelectorAll('.nv-page'));
+  pages.forEach(function(pg){
+    if(!nlNavyOver_(pg)) return;
+    pg.classList.add('nv-tight');
+    var rb; while(nlNavyOver_(pg) && (rb=pg.querySelectorAll('.nv-rbox')).length>1) rb[0].parentNode.removeChild(rb[0]);
+    if(nlNavyOver_(pg)) pg.classList.add('nv-tighter');
+    if(nlNavyOver_(pg)) pg.classList.add('nv-tightest');
+  });
+  var last=pages[pages.length-1], prev=pages.length>2?pages[pages.length-2]:null, prof=last&&last.querySelector('.nv-prof');
+  if(prof && prev && nlNavyOver_(last)){
+    var home=prof.parentNode, nxt=prof.nextSibling, hadTight=prev.classList.contains('nv-tight');
+    prev.querySelector('.nv-body').appendChild(prof);
+    if(nlNavyOver_(prev)) prev.classList.add('nv-tight');
+    if(nlNavyOver_(prev)){ home.insertBefore(prof,nxt); if(!hadTight) prev.classList.remove('nv-tight'); }   // 2쪽에도 안 들어가면 제자리로
+  }
+  return pages.map(function(pg,i){ return nlNavyOver_(pg)?(i+1):0; }).filter(Boolean);
+}
+// nlHost(화면 밖)에 붙이고 글꼴, 로고가 다 들어온 뒤 맞춘다 → 넘친 쪽 번호 목록
+function nlNavyMount_(host,html){
+  host.innerHTML=html;
+  var waits=[(document.fonts&&document.fonts.ready)?document.fonts.ready.catch(function(){}):null];
+  [].forEach.call(host.querySelectorAll('img'),function(im){ if(!im.complete) waits.push(new Promise(function(r){ im.onload=im.onerror=r; })); });
+  return Promise.all(waits).then(function(){ return new Promise(function(r){ setTimeout(r,80); }); }).then(function(){ return nlNavyFit_(host); });
+}
+function nlNavyPdfAdd_(pdf,host,first){
+  var seq=Promise.resolve();
+  [].forEach.call(host.querySelectorAll('.nv-page'),function(pg,i){
+    seq=seq.then(function(){ return nlCap_(pg); }).then(function(c){ if(!(first&&i===0)) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg',0.95),'JPEG',0,0,210,297); c.width=0; c.height=0; });
+  });
+  return seq;
+}
+function nlOverMsg_(name,over){ return over&&over.length?(name+' 학생 가정통신문 '+over.join(', ')+'쪽은 내용이 길어 끝부분이 잘렸을 수 있습니다. 편집 창에서 문장을 줄여 다시 만들어 주세요.'):''; }
 function nlMakePdf(){
   if(!NLW.student){ alert('학생을 먼저 선택하세요.'); return; }
   if(!repLibsReady()){ alert('PDF 기능을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.'); return; }
   var d=nlGatherV3_(NLW.student);
   if(!d){ alert('학생 데이터를 불러오지 못했습니다.'); return; }   // 데이터 없어도 빈 양식 PDF 생성(가통은 전원 발송)
-  var t=nlDrafts_(d);
-  // 편집칸 값으로 덮어쓰기(있으면)
-  var gv=function(id){var e=document.getElementById(id);return e&&e.value.trim()?e.value.trim():null;};
-  t.feat=gv('nlFeat')||t.feat; t.presc=gv('nlPresc')||t.presc; t.obs=gv('nlObs')||t.obs; t.tag=gv('nlTag')||t.tag;
-  t.consult={ curr:gv('nlCurr')||'', goal:gv('nlGoal')||'', plan:gv('nlPlan')||'' };   // 학습 상담과 목표(3면)
-  t.warm=(document.getElementById('nlComment')&&document.getElementById('nlComment').value.trim())||t.warm;
-  var host=document.getElementById('nlHost'); host.innerHTML=nlBuildV3_(d,t);
-  repOverlay(NLW.student+' 가정통신문 생성 중…');
-  var pages=host.querySelectorAll('.nlp-page');
+  var t=nlNavyTexts_(d,true,nlParentNoteFor_(d.name,d.cid));
+  var host=document.getElementById('nlHost'), name=NLW.student, over=[];
+  repOverlay(name+' 가정통신문 생성 중…');
   var jsPDF=getJsPDF(), pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return new Promise(function(r){setTimeout(r,180);});})
-    .then(function(){
-      var seq=Promise.resolve();
-      [].forEach.call(pages,function(pg,i){ seq=seq.then(function(){return nlCap_(pg);}).then(function(c){ if(i) pdf.addPage(); pdf.setFillColor(247,244,236); pdf.rect(0,0,210,297,'F'); pdf.addImage(c.toDataURL('image/jpeg',0.95),'JPEG',0,0,210,297); }); });
-      return seq;
-    }).then(function(){ pdf.save('가정통신문_'+NLW.student+'.pdf'); })
+  nlNavyPrep_(d).then(function(){ return nlNavyMount_(host,nlNavyBuild_(d,t)); })
+    .then(function(o){ over=o||[]; return nlNavyPdfAdd_(pdf,host,true); })
+    .then(function(){ pdf.save('가정통신문_'+name+'.pdf'); var w=nlOverMsg_(name,over); if(w) alert(w); })
     .catch(function(e){ alert('가정통신문 생성 오류: '+(e.message||e)); })
     .then(function(){ host.innerHTML=''; repHideOverlay(); });
 }
@@ -1427,15 +1772,10 @@ function nlStudentCourse_(name){
   if(rr&&rr.courseId) return rr.courseId;
   return (NLW.course&&NLW.course!=='all')?NLW.course:'';
 }
-function nlComposeHtml_(){   // 편집칸 반영한 '신규 생성본' HTML
+function nlComposeData_(){   // 편집칸 반영한 '신규 생성본'의 재료
   var name=NLW.student; if(!name) return null;
   var d=nlGatherV3_(name); if(!d) return null;   // 제출·성향 데이터가 없어도 빈 양식으로 열어 직접 편집(가통은 전원 발송)
-  var t=nlDrafts_(d);
-  var gv=function(id){var e=document.getElementById(id);return e&&e.value.trim()?e.value.trim():null;};
-  t.feat=gv('nlFeat')||t.feat; t.presc=gv('nlPresc')||t.presc; t.obs=gv('nlObs')||t.obs; t.tag=gv('nlTag')||t.tag;
-  t.consult={ curr:gv('nlCurr')||'', goal:gv('nlGoal')||'', plan:gv('nlPlan')||'' };
-  t.warm=(document.getElementById('nlComment')&&document.getElementById('nlComment').value.trim())||t.warm;
-  return { html:nlBuildV3_(d,t), name:name };
+  return { d:d, t:nlNavyTexts_(d,true,nlParentNoteFor_(d.name,d.cid)), name:name };
 }
 function nlEditServerSave(cid,nm,html,del){   // 편집 창에서 opener 통해 호출
   // 로고 data URI(대용량·반복)를 토큰으로 치환해 저장 → 셀 용량 절약(로드 시 복원)
@@ -1446,54 +1786,63 @@ function nlEditServerSave(cid,nm,html,del){   // 편집 창에서 opener 통해 
 function nlOpenEditor(){
   if(!NLW.student){ alert('학생을 먼저 선택하세요.'); return; }
   if(!SCRIPT_URL||SCRIPT_URL.includes('PASTE_YOUR')){ alert('SCRIPT_URL 미설정 — 서버 저장을 쓸 수 없습니다.'); return; }
-  var c=nlComposeHtml_();
+  var c=nlComposeData_();
   if(!c){ alert('학생을 먼저 선택하세요.'); return; }
   var cid=nlStudentCourse_(c.name);
   var _logo=(typeof LOGO_NAVY_URL!=='undefined'&&LOGO_NAVY_URL)||(typeof LOGO_URL!=='undefined'&&LOGO_URL)||'';
   var w=window.open('','_blank','width=940,height=1000');
   if(!w){ alert('팝업이 차단되었습니다. 브라우저에서 이 사이트의 팝업을 허용한 뒤 다시 시도하세요.'); return; }
   try{ w.document.write('<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;padding:40px;color:#666">가정통신문 불러오는 중…</body>'); w.document.close(); }catch(e){}
-  hwFetch(SCRIPT_URL+'?action=gatonEditLoad&course='+encodeURIComponent(cid)+'&name='+encodeURIComponent(c.name)+'&t='+Date.now())
-    .then(function(r){return r.json();}).catch(function(){return {html:''};})
-    .then(function(saved){
-      var hasSaved=!!(saved&&saved.html);
-      var initial=hasSaved? String(saved.html).replace(/__LOGO__/g,_logo) : c.html;   // 저장본이면 로고 복원
-      var note=hasSaved?('서버 저장본 불러옴 · '+(saved.ts||'')):'자동 초안(아직 저장 안 됨)';
-      nlWriteEditorDoc_(w, c.name, cid, initial, c.html, note);
-    });
+  var host=document.getElementById('nlHost'), fresh='', over=[];
+  var savedP=hwFetch(SCRIPT_URL+'?action=gatonEditLoad&course='+encodeURIComponent(cid)+'&name='+encodeURIComponent(c.name)+'&t='+Date.now())
+    .then(function(r){return r.json();}).catch(function(){return {html:''};});
+  // 새 3쪽 초안은 화면 밖(nlHost)에서 쪽 맞춤까지 마친 HTML을 쓴다
+  var freshP=nlNavyPrep_(c.d).then(function(){ return nlNavyMount_(host,nlNavyBuild_(c.d,c.t)); })
+    .then(function(o){ over=o||[]; fresh=host.innerHTML; host.innerHTML=''; });
+  Promise.all([savedP,freshP]).then(function(a){
+    var saved=a[0]||{}, html=String(saved.html||''), isNew=html.indexOf('data-gaton="'+NL_NAVY_VER+'"')>=0;
+    var initial=fresh, note='자동 초안(아직 저장 안 됨)';
+    if(html && isNew){ initial=html.replace(/__LOGO__/g,_logo); note='서버 저장본 불러옴, '+(saved.ts||''); }   // 저장본이면 로고 복원
+    else if(html){ note='이전 4쪽 형식으로 저장된 편집본은 불러오지 않았습니다. 새 3쪽 틀로 만든 초안이며, 편집 저장을 누르면 새 형식으로 바뀝니다.'; }
+    nlWriteEditorDoc_(w, c.name, cid, initial, fresh, note);
+  }).catch(function(e){ host.innerHTML=''; try{ w.document.body.textContent='가정통신문 생성 오류: '+(e.message||e); }catch(_){} });
 }
 function nlWriteEditorDoc_(w, name, cid, html, freshHtml, note){
   var css=Array.prototype.map.call(document.querySelectorAll('style'),function(s){return s.textContent;}).join('\n');
   var links=Array.prototype.map.call(document.querySelectorAll('link[rel="stylesheet"]'),function(l){return l.outerHTML;}).join('\n');
   var e2=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});};
   var jFresh=JSON.stringify(freshHtml).replace(/<\//g,'<\\/');
-  var TB="<div class='nlp-toolbar no-print'>"
-    +"<span class='hint'>&#9998; 아무 문장이나 클릭해 직접 고칠 수 있어요. 고친 뒤 <b>편집 저장</b>을 누르면 다음에 열어도 유지됩니다. 인쇄·PDF 저장 시 '배경 그래픽'을 꼭 켜세요.</span>"
+  var TB="<div class='nv-toolbar no-print'>"
+    +"<span class='hint'>&#9998; 아무 문장이나 클릭해 직접 고칠 수 있어요. 고친 뒤 <b>편집 저장</b>을 누르면 다음에 열어도 유지됩니다. 인쇄나 PDF 저장 때는 '배경 그래픽'을 켜고 여백을 '없음'으로 두세요.</span>"
     +"<button class='save' id='btnSave'>편집 저장</button>"
     +"<button class='print' id='btnPrint'>인쇄 / PDF</button>"
     +"<button class='reset' id='btnReset'>원본으로</button>"
-    +"<span class='st' id='stMsg'>"+e2(note)+"</span></div>";
+    +"<span class='st' id='stMsg'>"+e2(note)+"</span><span class='ov' id='ovMsg'></span></div>";
   var STYLE="<style>"
-    +"body{background:#e9e6df;margin:0;padding:0}"
-    +".nlp-page{width:760px;height:1075px}"
-    +".nlp-toolbar{position:sticky;top:0;z-index:50;background:#1c2c52;color:#f4efe4;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:'Noto Sans KR',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)}"
-    +".nlp-toolbar .hint{font-size:12px;color:#cbb488;flex:1;min-width:220px;line-height:1.5}"
-    +".nlp-toolbar button{padding:8px 15px;border:none;border-radius:6px;font-weight:700;cursor:pointer;font-size:13px}"
-    +".nlp-toolbar .save{background:#b08d57;color:#1c2c52}.nlp-toolbar .print{background:#f4efe4;color:#1c2c52}.nlp-toolbar .reset{background:transparent;color:#cbb488;border:1px solid #6a7590}"
-    +".nlp-toolbar .st{font-size:12px;color:#9fd0ad;min-width:130px}"
-    +"#nlEditWrap{padding:24px;display:flex;flex-direction:column;align-items:center;gap:20px}"
-    +"#nlEditRoot .nlp-page{box-shadow:0 6px 24px rgba(0,0,0,.18)}"
-    +"#nlEditRoot [contenteditable]{outline:none}"
-    +"@media print{.nlp-toolbar{display:none!important}body{background:#fff}#nlEditWrap{padding:0;gap:0}#nlEditRoot .nlp-page{box-shadow:none;page-break-after:always}}"
+    +"body{background:#e9ecf1;margin:0;padding:0}"
+    +".nv-toolbar{position:sticky;top:0;z-index:50;background:#1F3A5F;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:'Noto Sans KR',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)}"
+    +".nv-toolbar .hint{font-size:12px;color:#c9d5e8;flex:1;min-width:220px;line-height:1.5}"
+    +".nv-toolbar button{padding:8px 15px;border:none;border-radius:6px;font-weight:700;cursor:pointer;font-size:13px;letter-spacing:0}"
+    +".nv-toolbar .save{background:#fff;color:#1F3A5F}.nv-toolbar .print{background:#e8edf4;color:#1F3A5F}.nv-toolbar .reset{background:transparent;color:#c9d5e8;border:1px solid #6a7f9c}"
+    +".nv-toolbar .st{font-size:12px;color:#e8edf4;min-width:130px;flex-basis:100%;line-height:1.5}"
+    +".nv-toolbar .ov{font-size:12px;color:#ffd0c2;font-weight:700;flex-basis:100%}.nv-toolbar .ov:empty{display:none}"
+    +"#nlEditWrap{padding:24px;display:flex;flex-direction:column;align-items:center}"
+    +"#nlEditRoot #nlPages{display:flex;flex-direction:column;gap:20px}"
+    +"#nlEditRoot .nv-page{box-shadow:0 6px 24px rgba(0,0,0,.18)}"
+    +"#nlEditRoot [contenteditable],#nlEditRoot{outline:none}"
+    +"@media print{.nv-toolbar{display:none!important}body{background:#fff}#nlEditWrap{padding:0}#nlEditRoot #nlPages{gap:0}#nlEditRoot .nv-page{box-shadow:none;page-break-after:always;break-after:page}#nlEditRoot .nv-page:last-child{page-break-after:auto;break-after:auto}}"
     +"@page{size:A4;margin:0}</style>";
   var SCRIPT="<scr"+"ipt>"
     +"var CID="+JSON.stringify(cid)+",NAME="+JSON.stringify(name)+",FRESH="+jFresh+";"
-    +"var root=document.getElementById('nlEditRoot'),st=document.getElementById('stMsg');"
+    +"var root=document.getElementById('nlEditRoot'),st=document.getElementById('stMsg'),ov=document.getElementById('ovMsg');"
+    +"function chk(){var o=[];[].forEach.call(root.querySelectorAll('.nv-page'),function(pg,i){var b=pg.querySelector('.nv-body');if(b&&b.scrollHeight>b.clientHeight+1)o.push(i+1);});ov.textContent=o.length?(o.join(', ')+'쪽 내용이 넘쳐 끝부분이 잘립니다. 문장을 조금 줄여 주세요.'):'';}"
+    +"root.addEventListener('input',function(){clearTimeout(chk._t);chk._t=setTimeout(chk,250);});"
+    +"(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(chk,200);});"
     +"document.getElementById('btnPrint').onclick=function(){window.print();};"
-    +"document.getElementById('btnReset').onclick=function(){if(confirm('편집 내용을 버리고 자동초안 원본으로 되돌릴까요? (서버 저장본도 삭제)')){root.innerHTML=FRESH;st.textContent='원본으로 되돌림';try{window.opener.nlEditServerSave(CID,NAME,'',true).then(function(){st.textContent='서버 저장본 삭제됨';});}catch(e){}}};"
+    +"document.getElementById('btnReset').onclick=function(){if(confirm('편집 내용을 버리고 자동초안 원본으로 되돌릴까요? (서버 저장본도 삭제)')){root.innerHTML=FRESH;chk();st.textContent='원본으로 되돌림';try{window.opener.nlEditServerSave(CID,NAME,'',true).then(function(){st.textContent='서버 저장본 삭제됨';});}catch(e){}}};"
     +"document.getElementById('btnSave').onclick=function(){var b=this;b.disabled=true;b.textContent='저장 중…';st.textContent='';try{window.opener.nlEditServerSave(CID,NAME,root.innerHTML,false).then(function(r){b.disabled=false;b.textContent='편집 저장';st.textContent=(r&&r.ok)?('저장됨 ✓ ('+(r.len||0)+'자)'):('실패: '+((r&&r.error)||'오류'));}).catch(function(e){b.disabled=false;b.textContent='편집 저장';st.textContent='요청 실패: '+e.message;});}catch(e){b.disabled=false;b.textContent='편집 저장';st.textContent='창 연결 오류: '+e.message;}};"
     +"<\/scr"+"ipt>";
-  var doc="<!doctype html><html lang='ko'><head><meta charset='utf-8'><title>"+e2(name)+" 가정통신문 · 편집</title>"
+  var doc="<!doctype html><html lang='ko'><head><meta charset='utf-8'><title>"+e2(name)+" 가정통신문 편집</title>"
     +links+"<style>"+css+"</style>"+STYLE+"</head><body>"
     +TB+"<div id='nlEditWrap'><div id='nlEditRoot' contenteditable='true'>"+html+"</div></div>"+SCRIPT+"</body></html>";
   try{ w.document.open(); w.document.write(doc); w.document.close(); }catch(e){ alert('편집 창 작성 오류: '+e.message); }
@@ -1611,14 +1960,23 @@ function smsClassify(){
     const s=key?sub[key]:null;
     if(key) consumed[key]=1;
     if(s){ t.solve=s.solve; t.rate=s.rate; }
-    if(wk==null || !s){ t.group='missing'; t.checked=!!(phone&&t.consent); g.missing.push(t); }
-    else if(s.solve!=null && s.solve>=71){ t.group='done'; t.checked=false; g.done.push(t); }
-    else { t.group='incomplete'; t.checked=!!(phone&&t.consent); g.incomplete.push(t); }
+    if(wk==null || !s){ t.group='missing'; t.checked=!!(phone&&t.consent); }
+    else if(s.solve!=null && s.solve>=71){ t.group='done'; t.checked=false; }
+    else { t.group='incomplete'; t.checked=!!(phone&&t.consent); }
+    // 코멘트 작성 탭에서 조교가 그 주차에 고른 상태(안 함, 안 가져옴, 결석, 범위 아님)를 분류에 반영(2026-12-01)
+    const _st=cmtStatusFor_(cid,wk,name);
+    if(_st && window.CmtCompose){ const a=CmtCompose.applyStatus({group:t.group,checked:t.checked,canSend:!!(phone&&t.consent)},_st); t.group=a.group; t.checked=a.checked; t.taStatus=_st; }
+    g[t.group].push(t);
   });
   Object.keys(sub).forEach(nn=>{ if(!seen[nn] && !consumed[nn]) SMS.offRoster.push(sub[nn].name); });
   SMS.groups=g;
 }
-function smsClassifyRender(){ smsClassify(); smsRenderGroups(); }
+function cmtStatusFor_(cid,wk,name){   // 조교피드백 시트의 그 반, 그 주차 상태 코드(코멘트 작성 탭이 저장)
+  if(wk==null || !NL_TAFB.rows) return '';
+  const nn=normNameR(name), r=NL_TAFB.rows.find(x=>String(x.courseId)===String(cid) && String(x.week)===String(wk) && normNameR(x.name)===nn);
+  return r ? String(r.status||'') : '';
+}
+function smsClassifyRender(){ smsClassify(); smsRenderGroups(); var before=NL_TAFB.rows; nlTaFbLoad_().then(function(rows){ if(rows!==before){ smsClassify(); smsRenderGroups(); } }); }   // 조교 상태는 다른 PC에서도 바뀌므로 매번 60초 캐시로 다시 확인
 function smsRenderGroups(){
   const box=document.getElementById('smsGroups'); if(!box) return;
   if(!SMS.course){ box.innerHTML='<div class="empty">수업을 선택하세요.</div>'; smsUpdateMeta(); return; }
@@ -2318,7 +2676,13 @@ function weekStatusPanel(master){
   const rn = SMS.loaded?'':' <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem">(명단 불러오는 중 — 미응답 곧 정확해짐)</span>';
   return '<details class="miss-panel" style="border-left-color:var(--gold);border-color:rgba(212,180,131,.3)"><summary class="miss-title" style="color:var(--gold);cursor:pointer;user-select:none">📋 주차별 과제 현황 펼치기 <span style="font-weight:400;color:var(--text-muted);font-size:0.78rem">(반별 · 모든 반 표시 · 미응답=제출없음 · 미완료=해결 71%↓ · 완료=71%↑ · 이름 클릭=예외처리[보류·결석, 문자 제외])</span>'+rn+'</summary><div style="margin-top:10px">'+out+'</div></details>';
 }
-function repVisible_(){ const p=document.getElementById('reportPane'); return !!p && p.style.display!=='none'; }
+function repVisible_(){ const n=document.getElementById('nlPane'), p=document.getElementById('reportPane'); return !!n && !!p && n.style.display!=='none' && p.style.display!=='none'; }
+function nlView(v){   // 가정통신문 탭 안 두 화면: 작성(학생 한 명) / 리포트 카드(전체)
+  const w=document.getElementById('nlWriteView'), r=document.getElementById('reportPane');
+  if(w) w.style.display=(v==='report')?'none':''; if(r) r.style.display=(v==='report')?'':'none';
+  const bw=document.getElementById('nlViewWrite'), br=document.getElementById('nlViewReport'); if(bw) bw.classList.toggle('on',v!=='report'); if(br) br.classList.toggle('on',v==='report');
+  if(v==='report' && REP._dirty) renderReports();
+}
 function renderReports(){
   // 리포트 탭이 숨어 있으면 그리지 않고 표시만 해 둔다(탭을 열 때 그림) — 숨은 DOM 7만여 개 재생성이 다른 탭 입력을 멈추게 했음
   if(!repVisible_()){ REP._dirty=true; try{ ensureReportData(); }catch(e){} return; }
@@ -2471,12 +2835,6 @@ async function printAllReports(){
 function repOverlay(t){ const ov=document.getElementById('pdfOverlay'); ov.querySelector('.pdf-overlay-text').textContent=t||'PDF 생성 중…'; ov.style.display='flex'; }
 function repHideOverlay(){ document.getElementById('pdfOverlay').style.display='none'; }
 
-// ════════ 가정통신문(학부모 발송용) ════════
-var NL={};  // sid -> master(m)
-function nlGreeting(m){
-  return '안녕하세요, 학부모님. '+m.name+' 학생의 이번 과제 학습 결과를 정리해 보내 드립니다. '
-    +'아래 강점은 가정에서도 격려해 주시고, 보완이 필요한 부분은 함께 살펴봐 주시면 큰 힘이 됩니다. 자세한 문의는 언제든 '+TEACHER+'에게 연락 주세요.';
-}
 // ── 특징 키워드 → 학부모용 문장 변환기 (규칙 기반, 외부 AI 불필요) ──
 var TRAIT_DICT={
   '집중':{nat:'pos',pos:'수업 중 집중력이 좋아 흐름을 잘 따라옵니다.',neg:'수업 중 집중이 흐트러질 때가 있어 함께 살피고 있습니다.'},
@@ -2585,7 +2943,7 @@ function weaveSents_(arr){
   if(arr.length===1) return arr[0];
   return arr.slice(0,-1).map(toConnective_).join(', ')+', '+arr[arr.length-1];
 }
-// 누적 데이터 → 학부모 대상 통합 서술(3인칭, 존댓말, 학생에게 직접 말하지 않음)
+// 누적 데이터 → 학부모 대상 통합 서술. 2026-11-26 네이비 3쪽 전환 뒤로는 어느 출구에서도 부르지 않는다(종합 의견은 nlDrafts_ 초안 + 가정통신문용 한마디).
 function buildParentLetter(m, extra){
   const rng=mulberry32(hashSeed(m.name+'|'+m.n+'|'+m.avgRate+'|parent'));
   const pick=a=>a[Math.floor(rng()*a.length)];
@@ -2662,91 +3020,31 @@ function buildParentLetter(m, extra){
   if(extra && extra.trim()) P.splice(P.length-1, 0, extra.trim());
   return P.join('\n\n');
 }
-function buildNewsletterHTML(m, commentText){
-  const weekLabel = m.seq.length>1 ? (weekShort(m.seq[0])+' ~ '+weekShort(m.seq[m.seq.length-1])) : weekShort(m.seq[0]);
-  const integ=rIntegrated(m).map(d=>'<li>'+d+'</li>').join('');
-  let strengths=m.strengths.length?m.strengths:fallbackStrengthArea(m.areaAgg);
-  const strBlock=strengths.length?'<ul class="rdlist">'+strengths.map(s=>'<li><b>'+esc(s.name)+'</b> — '+esc(s.diag||'')+'</li>').join('')+'</ul>':'<div class="tc">—</div>';
-  const studyBlock=(m.studyDetail&&m.studyDetail.length)?m.studyDetail.map(d=>'<div style="margin-bottom:8px"><b style="color:var(--cream)">'+esc(d.label)+'</b> — <span style="color:var(--text-secondary)">'+esc(d.feedback||'')+'</span></div>').join(''):'';
-  const areaTable=rAreaTable(m);
-  const typeLine=(m.typeTop&&m.typeTop.length)?'<div class="tc" style="margin-top:10px;color:var(--text-secondary)">자주 틀린 세부 유형: <b style="color:var(--cream)">'+m.typeTop.slice(0,6).map(x=>esc(x.t)+(x.c>1?'('+x.c+'회)':'')).join(' · ')+'</b></div>':'';
-  return '<div class="nl"><div class="nl-inner">'
-    +'<div class="nl-head">'+(LOGO_URL?'<img class="nl-logo" src="'+LOGO_URL+'">':'')
-      +'<div class="nl-brandtxt">'+esc(BRAND)+'</div>'
-      +'<div class="nl-title">'+esc(m.name)+' 학생 과제 리포트</div>'
-      +'<div class="nl-sub">'+esc(m.courseName)+' · '+weekLabel+' · 제출 '+m.n+'회 · 주차 평균 정답률 '+m.avgRate+'%</div></div>'
-    +'<div class="nl-greet">'+esc(nlGreeting(m))+'</div>'
-    +'<div class="nl-sec"><div class="nl-sec-t">주차별 정답률 · 영역별 오답 비중</div><div class="rc-row1"><div>'+rSpark(m)+'</div><div>'+rDonut(m)+'</div></div></div>'
-    +(areaTable?'<div class="nl-sec"><div class="nl-sec-t">영역별 정답률</div>'+areaTable+typeLine+'</div>':'')
-    +'<div class="nl-sec"><div class="nl-sec-t" style="color:var(--ok)">강점</div>'+strBlock+'</div>'
-    +'<div class="nl-sec"><div class="nl-sec-t">보완이 필요한 부분</div><ul class="rdlist">'+integ+'</ul></div>'
-    +(studyBlock?'<div class="nl-sec"><div class="nl-sec-t">학습 습관</div>'+studyBlock+'</div>':'')
-    +'<div class="nl-comment"><div class="nl-comment-t">선생님 종합 의견</div>'+esc(buildParentLetter(m, commentText))+'</div>'
-    +'<div class="nl-foot">'+esc(BRAND)+'  ·  '+esc(TEACHER)+'</div>'
-    +'</div></div>';
-}
-function buildCoverHTML(title, sub, meta){
-  return '<div class="nl-cover">'+(LOGO_URL?'<img class="nl-logo" src="'+LOGO_URL+'">':'')
-    +'<div class="nl-brandtxt" style="font-size:1.5rem;margin-bottom:18px">'+esc(BRAND)+'</div>'
-    +'<h1>'+esc(title)+'</h1><div class="c-sub">'+esc(sub)+'</div>'
-    +'<div class="c-meta">'+meta+'</div></div>';
-}
-async function nlCapture(node){
-  const light=PDF_LIGHT; if(light) node.classList.add('pdf-light');
-  let c;
-  try{ c=await html2canvas(node,{ignoreElements:capIgnore_(node),scale:2,backgroundColor:pdfCapBg('#13181d'),useCORS:true,logging:false,windowWidth:node.scrollWidth}); }
-  finally{ if(light) node.classList.remove('pdf-light'); }
-  return c; }
-// 페이지 경계가 내용 중간이면 위쪽 '여백(빈 줄)'을 찾아 거기서 자름 → 박스가 두 장에 걸쳐 잘리지 않음
-function findBlankRow_(ctx, w, fromY, toY){
-  try{
-    const ref=ctx.getImageData(2,2,1,1).data;                 // 좌상단 = 배경(여백) 색
-    const band=ctx.getImageData(0,fromY,w,toY-fromY).data, H=toY-fromY, step=Math.max(4,Math.floor(w/60));
-    for(let ry=H-1; ry>=0; ry--){
-      let blank=true;
-      for(let x=0;x<w;x+=step){ const i=(ry*w+x)*4;
-        if(Math.abs(band[i]-ref[0])>10||Math.abs(band[i+1]-ref[1])>10||Math.abs(band[i+2]-ref[2])>10){ blank=false; break; } }
-      if(blank) return fromY+ry;
-    }
-  }catch(e){}
-  return -1;
-}
-// 캔버스를 A4 여러 장으로 잘라 PDF에 추가
-function addCanvasPaged(pdf, canvas, startNewPage){
-  const imgW=210, pageH=297, pxPerMm=canvas.width/imgW, pageHpx=Math.floor(pageH*pxPerMm);
-  const fctx=canvas.getContext('2d');
-  let y=0, idx=0;
-  while(y<canvas.height){
-    let sliceH=Math.min(pageHpx, canvas.height-y);
-    if(y+sliceH < canvas.height){                              // 마지막 장이 아니면 여백에서 자르기 시도
-      const minH=Math.floor(pageHpx*0.72);                     // 너무 짧게 자르지 않도록 하한
-      const cut=findBlankRow_(fctx, canvas.width, y+minH, y+sliceH);
-      if(cut>y+minH) sliceH=cut-y;
-    }
-    const c2=document.createElement('canvas'); c2.width=canvas.width; c2.height=sliceH;
-    const cx=c2.getContext('2d'); cx.fillStyle=pdfPageFillStyle(); cx.fillRect(0,0,c2.width,c2.height);
-    cx.drawImage(canvas,0,y,canvas.width,sliceH,0,0,canvas.width,sliceH);
-    if(startNewPage || idx>0) pdf.addPage();
-    pdfPageFill(pdf); pdf.rect(0,0,imgW,pageH,'F');
-    pdf.addImage(c2.toDataURL('image/jpeg',0.92),'JPEG',0,0,imgW, sliceH/pxPerMm);
-    y+=sliceH; idx++; c2.width=0; c2.height=0;
-  }
+// ════════ 가정통신문(리포트 카드의 '가정통신문 PDF', 일괄 PDF) — 가정통신문 작성 탭과 같은 네이비 3쪽 ════════
+var NL={};  // sid -> master(m)
+async function nlNavyOne_(pdf,m,note,first){   // 학생 한 명을 pdf에 3쪽(기록 없으면 2쪽)으로 더한다 → 넘친 쪽 번호
+  const host=document.getElementById('nlHost');
+  const d=nlGatherV3_(m.name,m.courseId);
+  const t=nlNavyTexts_(d,false,note);
+  await nlNavyPrep_(d);
+  const over=await nlNavyMount_(host,nlNavyBuild_(d,t));
+  await nlNavyPdfAdd_(pdf,host,first);
+  host.innerHTML='';
+  return over||[];
 }
 async function printNewsletter(sid){
   if(!repLibsReady()){ alert('PDF 기능을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.'); return; }
   const m=NL[sid]; if(!m){ alert('학생 데이터를 찾지 못했습니다.'); return; }
-  const note=(PARENT_NOTE[sid]||'').trim();
   repOverlay(m.name+' 가정통신문 생성 중…');
-  try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
-  const host=document.getElementById('nlHost'); host.innerHTML=buildNewsletterHTML(m,note);
-  await new Promise(r=>setTimeout(r,150));
+  let warn='';
   try{
-    const canvas=await nlCapture(host.firstChild);
     const jsPDF=getJsPDF(); const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-    addCanvasPaged(pdf, canvas, false);
-    pdf.save('가정통신문_'+m.name+(PDF_LIGHT?'_인쇄용':'')+'.pdf');
+    const over=await nlNavyOne_(pdf,m,(PARENT_NOTE[sid]||'').trim(),true);
+    pdf.save('가정통신문_'+m.name+'.pdf');
+    warn=nlOverMsg_(m.name,over);
   }catch(e){ alert('가정통신문 생성 오류: '+(e.message||e)); }
-  finally{ host.innerHTML=''; repHideOverlay(); }
+  finally{ document.getElementById('nlHost').innerHTML=''; repHideOverlay(); }
+  if(warn) alert(warn);
 }
 async function printNewsletterAll(){
   if(!repLibsReady()){ alert('PDF 기능을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.'); return; }
@@ -2754,32 +3052,22 @@ async function printNewsletterAll(){
   if(!cards.length){ alert('표시된 학생이 없습니다.'); return; }
   const btn=document.getElementById('nlAllBtn'); if(btn) btn.disabled=true;
   repOverlay('가정통신문 일괄 생성 준비 중… (0/'+cards.length+')');
-  try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
-  const host=document.getElementById('nlHost');
+  const warns=[];
   try{
     const jsPDF=getJsPDF(); const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-    // 표지
     const courseName = REP.course==='all' ? '전체 수업' : (COURSE_NAME[REP.course]||REP.course);
-    const sample=NL[cards[0].id]; const weekLabel = sample? (sample.seq.length>1?(weekShort(sample.seq[0])+' ~ '+weekShort(sample.seq[sample.seq.length-1])):weekShort(sample.seq[0])) : '';
-    host.innerHTML=buildCoverHTML('과제 리포트', courseName+(weekLabel?' · '+weekLabel:''), cards.length+'명 · '+esc(BRAND)+' · '+esc(TEACHER));
-    await new Promise(r=>setTimeout(r,150));
-    const cover=await nlCapture(host.firstChild);
-    pdfPageFill(pdf); pdf.rect(0,0,210,297,'F');
-    { const ratio=cover.height/cover.width; let w=210,h=210*ratio; if(h>297){h=297;w=h/ratio;} pdf.addImage(cover.toDataURL('image/jpeg',0.92),'JPEG',(210-w)/2,(297-h)/2,w,h); }
-    // 학생별
+    let first=true;
     for(let i=0;i<cards.length;i++){
       const sid=cards[i].id; const m=NL[sid]; if(!m) continue;
-      repOverlay('가정통신문 생성 중… ('+(i+1)+'/'+cards.length+') · '+m.name);
-      host.innerHTML=buildNewsletterHTML(m,(PARENT_NOTE[sid]||'').trim());
-      await new Promise(r=>setTimeout(r,40));
-      const c=await nlCapture(host.firstChild);
-      addCanvasPaged(pdf, c, true);
-      c.width=0;c.height=0;
+      repOverlay('가정통신문 생성 중… ('+(i+1)+'/'+cards.length+') '+m.name);
+      const over=await nlNavyOne_(pdf,m,(PARENT_NOTE[sid]||'').trim(),first); first=false;
+      if(over.length) warns.push(m.name+' '+over.join(', ')+'쪽');
     }
     repOverlay('PDF 저장 중…'); await new Promise(r=>setTimeout(r,30));
-    pdf.save('가정통신문_일괄_'+courseName+(PDF_LIGHT?'_인쇄용':'')+'.pdf');
+    pdf.save('가정통신문_일괄_'+courseName+'.pdf');
   }catch(e){ alert('일괄 생성 오류: '+(e.message||e)); }
-  finally{ host.innerHTML=''; if(btn) btn.disabled=false; repHideOverlay(); }
+  finally{ document.getElementById('nlHost').innerHTML=''; if(btn) btn.disabled=false; repHideOverlay(); }
+  if(warns.length) alert('내용이 길어 끝부분이 잘렸을 수 있는 쪽: '+warns.join(', ')+'. 편집 창에서 문장을 줄여 다시 만들어 주세요.');
 }
 
 loadConfig().then(()=>{
