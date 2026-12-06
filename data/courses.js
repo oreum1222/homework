@@ -136,7 +136,8 @@ window.COURSE_LIST = [
       { week: 10, file: 'data/hw-hanti-dan-h2-suneung-s3-1.json', label: '시즌3 1주차 · 교재+워크북 (고전 소설)', date: '11/8(일)', releaseDate: '2026-11-01', area: '수능 고전 소설', status: 'active' },
       { week: 11, file: 'data/hw-hanti-dan-h2-suneung-s3-2.json', label: '시즌3 2주차 · 교재+워크북 (기술 독서)', date: '11/15(일)', releaseDate: '2026-11-08', area: '수능 독서(기술)', status: 'active' },
       { week: 12, file: 'data/hw-hanti-dan-h2-suneung-s3-3.json', label: '시즌3 3주차 · 교재+워크북 (문학)', date: '11/22(일)', releaseDate: '2026-11-15', area: '수능 문학', status: 'active' },
-      { week: 13, file: 'data/hw-hanti-dan-h2-suneung-s3-4.json', label: '시즌3 4주차 · 교재+워크북 (복합 지문 독서)', date: '11/29(일)', releaseDate: '2026-11-22', area: '수능 독서(주제 통합)', status: 'active' }
+      { week: 13, file: 'data/hw-hanti-dan-h2-suneung-s3-4.json', label: '시즌3 4주차 · 교재+워크북 (복합 지문 독서)', date: '11/29(일)', releaseDate: '2026-11-22', area: '수능 독서(주제 통합)', status: 'active' },
+      { week: 14, file: 'data/hw-hanti-dan-h2-suneung-s4-1.json', label: '시즌4 1주차 · 교재+워크북 (평가원 기출 ①)', date: '12/6(일)', releaseDate: '2026-11-29', area: '수능 독서·문학', status: 'active' }
     ]
   },
 
