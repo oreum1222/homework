@@ -1,9 +1,9 @@
-// 코멘트 카드 hwpx 채우기(js/cmt-hwpx.js). JSZip은 저장소 밖(C:/Temp/cmtdict/node_modules)에서 불러온다.
+// 코멘트 카드 hwpx 채우기(js/cmt-hwpx.js). JSZip은 저장소 밖(C:/클코/가경T 과제 검사 시스템/2026_보관/04_서버_백업/cmtdict/node_modules)에서 불러온다.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const JSZip = require(process.env.CMT_JSZIP || 'C:/Temp/cmtdict/node_modules/jszip');
+const JSZip = require(process.env.CMT_JSZIP || 'C:/클코/가경T 과제 검사 시스템/2026_보관/04_서버_백업/cmtdict/node_modules/jszip');
 const H = require('../js/cmt-hwpx.js');
 
 const TPL = fs.readFileSync(path.join(__dirname, '../assets/cmt-card-template.hwpx'));

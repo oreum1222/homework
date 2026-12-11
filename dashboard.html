@@ -2700,10 +2700,12 @@ function renderReports(){
     const cids = REP.course!=='all' ? [REP.course] : Array.from(new Set(master.map(m=>m.courseId)));
     cids.forEach(cid=>{
       const course=(COURSES||[]).find(c=>c.id===cid);
-      if(!course||!course.roster||!course.roster.length) return;
+      // 명단은 공개 파일(courses.js)에 두지 않고 서버 명단(인증 후 SMS.roster)에서 가져온다(2026-12-12).
+      const rosterNames=(course&&course.roster&&course.roster.length)?course.roster:(SMS.roster||[]).filter(r=>String(r.courseId||'')===cid && !isTestName(r.name) && (typeof rosterActiveJS!=='function'||rosterActiveJS(r))).map(r=>String(r.name||'').trim()).filter(Boolean);
+      if(!course||!rosterNames.length) return;
       const submitted=new Set();
       ALL_DATA.forEach(r=>{ if(val(r,'courseId','수업ID')===cid && String(val(r,'week','주차'))===String(wk)){ const nm=val(r,'name','이름').trim(); if(nm) submitted.add(nm); } });
-      const missing=course.roster.filter(n=>!submitted.has(n));
+      const missing=rosterNames.filter(n=>!submitted.has(n));
       if(!missing.length) return;
       let rows='';
       missing.forEach((nm,j)=>{ const sid='miss-'+cid+'-'+wk+'-'+j; rows+='<div class="miss-row"><div class="miss-name">'+esc(nm)+' 학생</div>'+commentBlock(sid,{name:nm,course:cid,week:wk,nonce:0,mode:'none',area:''})+'</div>'; });

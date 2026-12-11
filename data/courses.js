@@ -100,7 +100,6 @@ window.COURSE_LIST = [
     name: '화법과언어(연합반)',
     grade: '고2',
     period: '연합반',
-    roster: ['김도윤','김서윤','박호진','배지환','손영서','유현승','장이준'],
     desc: '고2 화법과 언어 — 언어(문법) 3주 과정(품사 · 형태소와 단어 · 음운(정의와 체계 + 변동)).',
     weeks: [
       { week: 1, file: 'data/hw-hanti-dan-h2-hwaeon2-w1.json', label: '1주차 · 국어의 품사', area: '품사', status: 'active' },
