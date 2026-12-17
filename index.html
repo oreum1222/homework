@@ -781,6 +781,8 @@ function nextFromStep1(){
   STATE.step=2; renderDiag();
 }
 function isGreat_(){ return STATE.didHw==='great'; }
+// 틀린 문항에 고른 선지를 받는가: '아주 열심히' 학생, 또는 주차 파일에 pickAll이 있으면 숙제를 한 학생 모두(2026-12-18 원장님, 오름 고전문학)
+function wantsPick_(){ return isGreat_() || (!!(STATE.data && STATE.data.pickAll) && STATE.didHw==='done'); }
 function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function dueRange(){ const t=new Date(); t.setHours(0,0,0,0); const m=new Date(t); m.setDate(m.getDate()+7); const f=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); return {min:f(t), max:f(m)}; }
 function fmtKDate(v){ if(!v) return ''; const d=new Date(v+'T00:00:00'); if(isNaN(d.getTime())) return ''; const days=['일','월','화','수','목','금','토']; return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+days[d.getDay()]+'요일'; }
@@ -990,7 +992,7 @@ function renderStep2(){
         try{ inp.focus(); }catch(e){}
         return;
       }
-      if(isGreat_()){ const miss=Array.from(STATE.wrong).filter(k=>!(STATE.pick||{})[k]); if(miss.length){
+      if(wantsPick_()){ const miss=Array.from(STATE.wrong).filter(k=>!(STATE.pick||{})[k]); if(miss.length){
         const rows=miss.map(k=>document.querySelector('.pick-inline[data-no="'+k+'"]')).filter(Boolean);
         rows.forEach(r=>r.classList.add('need'));
         if(rows[0]) rows[0].scrollIntoView({behavior:'smooth',block:'center'});
@@ -1027,7 +1029,7 @@ function areaBlock(sec, si){
       (q.wr!=null) ? el('span',{class:'q-wr'}, q.wr+'%') : ((q.type||q.area) ? el('span',{class:'q-cc'}, q.type||q.area) : null)
     );
     // 아주 열심히: 틀린 문항 바로 아래에 고른 답 칸(장을 넘기며 체크하는 흐름을 끊지 않게)
-    const pickRow = isGreat_() ? inlinePickRow_(q) : null;
+    const pickRow = wantsPick_() ? inlinePickRow_(q) : null;
     item.onclick = ()=>{
       if(STATE.wrong.has(key)){ STATE.wrong.delete(key); if(STATE.pick) delete STATE.pick[key]; } else STATE.wrong.add(key);
       item.classList.toggle('wrong');
@@ -1628,7 +1630,7 @@ function submitResult(isManual){
     성실도: (r.diligence!=null?r.diligence:''),
     제출방식: isManual?'재전송(수동)':'자동',
     숙제자기평가: STATE.didHw==='great' ? '아주 열심히(조금 특별한 숙제 검사)' : '',
-    선택선지: STATE.didHw==='great' ? r.wrongDetails.map(q=>(q.label||(q.no+'번'))+'['+q.no+']:'+((STATE.pick||{})[String(q.no)]||'모름')).join(', ') : '',
+    선택선지: wantsPick_() ? r.wrongDetails.map(q=>(q.label||(q.no+'번'))+'['+q.no+']:'+((STATE.pick||{})[String(q.no)]||'모름')).join(', ') : '',
     함정진단: (r.trapStat && r.trapStat.list.length) ? r.trapStat.list.map(x=>x.name+' '+x.items.length).join(', ') : '',
     patternsJson: JSON.stringify(r.patterns.map(p=>({code:p.code,name:p.name,diag:p.diag||'',action:p.action||'',hits:p.evidence||[]}))),
     strengthsJson: JSON.stringify(r.strengths),

@@ -253,6 +253,102 @@ window.COURSE_LIST = [
       { week: 8, file: 'data/hw-y27-oreum-litterm-w8.json', label: '8주차 · 문학의 실전 해석 방법', date: '다음 과정 첫 수업', releaseDate: '2027-02-26', area: '실전', status: 'tentative' }
     ]
   },
+  // 고전문학 다섯 반(2026-12-18 원장님 확정): 숙제 파일은 다섯 반이 함께 쓰고, 반마다 검사일만 다름. 6주차는 설 연휴 뒤로 밀린 반이 있음
+  {
+    id: 'y27-oreum-gojeon-tue-yedam',
+    year: 2027,
+    academy: 'oreum',
+    name: '고전문학 (화 예담T)',
+    grade: '예비 고2',
+    period: '2027 겨울 · 화 10:00',
+    desc: '고전 시가 8주 완성. 교재 문제편 350문항을 8주 숙제로 모두 풉니다.',
+    weeks: [
+      { week: 1, file: 'data/hw-y27-oreum-gojeon-w1.json', label: '1주차 · OT, 고전 문학의 이해와 고대가요', date: '1/12(화)', releaseDate: '2027-01-05', area: '고대가요', status: 'active' },
+      { week: 2, file: 'data/hw-y27-oreum-gojeon-w2.json', label: '2주차 · 향가', date: '1/19(화)', releaseDate: '2027-01-12', area: '향가', status: 'active' },
+      { week: 3, file: 'data/hw-y27-oreum-gojeon-w3.json', label: '3주차 · 고려 가요', date: '1/26(화)', releaseDate: '2027-01-19', area: '고려 가요', status: 'active' },
+      { week: 4, file: 'data/hw-y27-oreum-gojeon-w4.json', label: '4주차 · 평시조와 사설시조, 연시조 ①', date: '2/2(화)', releaseDate: '2027-01-26', area: '시조', status: 'active' },
+      { week: 5, file: 'data/hw-y27-oreum-gojeon-w5.json', label: '5주차 · 경기체가와 한시, 연시조 ②', date: '2/9(화)', releaseDate: '2027-02-02', area: '한시, 시조', status: 'active' },
+      { week: 6, file: 'data/hw-y27-oreum-gojeon-w6.json', label: '6주차 · 연시조 ③', date: '2/16(화)', releaseDate: '2027-02-09', area: '시조', status: 'active' },
+      { week: 7, file: 'data/hw-y27-oreum-gojeon-w7.json', label: '7주차 · 가사', date: '2/23(화)', releaseDate: '2027-02-16', area: '가사', status: 'active' },
+      { week: 8, file: 'data/hw-y27-oreum-gojeon-w8.json', label: '8주차 · 조선 후기 가사', date: '다음 과정 첫 수업', releaseDate: '2027-02-23', area: '가사', status: 'active' }
+    ]
+  },
+  {
+    id: 'y27-oreum-gojeon-thu-eungyu',
+    year: 2027,
+    academy: 'oreum',
+    name: '고전문학 (목 은규T)',
+    grade: '예비 고2',
+    period: '2027 겨울 · 목 10:00',
+    desc: '고전 시가 8주 완성. 교재 문제편 350문항을 8주 숙제로 모두 풉니다.',
+    weeks: [
+      { week: 1, file: 'data/hw-y27-oreum-gojeon-w1.json', label: '1주차 · OT, 고전 문학의 이해와 고대가요', date: '1/14(목)', releaseDate: '2027-01-07', area: '고대가요', status: 'active' },
+      { week: 2, file: 'data/hw-y27-oreum-gojeon-w2.json', label: '2주차 · 향가', date: '1/21(목)', releaseDate: '2027-01-14', area: '향가', status: 'active' },
+      { week: 3, file: 'data/hw-y27-oreum-gojeon-w3.json', label: '3주차 · 고려 가요', date: '1/28(목)', releaseDate: '2027-01-21', area: '고려 가요', status: 'active' },
+      { week: 4, file: 'data/hw-y27-oreum-gojeon-w4.json', label: '4주차 · 평시조와 사설시조, 연시조 ①', date: '2/4(목)', releaseDate: '2027-01-28', area: '시조', status: 'active' },
+      { week: 5, file: 'data/hw-y27-oreum-gojeon-w5.json', label: '5주차 · 경기체가와 한시, 연시조 ②', date: '2/11(목)', releaseDate: '2027-02-04', area: '한시, 시조', status: 'active' },
+      { week: 6, file: 'data/hw-y27-oreum-gojeon-w6.json', label: '6주차 · 연시조 ③', date: '2/18(목)', releaseDate: '2027-02-11', area: '시조', status: 'active' },
+      { week: 7, file: 'data/hw-y27-oreum-gojeon-w7.json', label: '7주차 · 가사', date: '2/25(목)', releaseDate: '2027-02-18', area: '가사', status: 'active' },
+      { week: 8, file: 'data/hw-y27-oreum-gojeon-w8.json', label: '8주차 · 조선 후기 가사', date: '다음 과정 첫 수업', releaseDate: '2027-02-25', area: '가사', status: 'active' }
+    ]
+  },
+  {
+    id: 'y27-oreum-gojeon-sat-eungyu',
+    year: 2027,
+    academy: 'oreum',
+    name: '고전문학 (토 은규T)',
+    grade: '예비 고2',
+    period: '2027 겨울 · 토 14:00',
+    desc: '고전 시가 8주 완성. 교재 문제편 350문항을 8주 숙제로 모두 풉니다.',
+    weeks: [
+      { week: 1, file: 'data/hw-y27-oreum-gojeon-w1.json', label: '1주차 · OT, 고전 문학의 이해와 고대가요', date: '1/9(토)', releaseDate: '2027-01-02', area: '고대가요', status: 'active' },
+      { week: 2, file: 'data/hw-y27-oreum-gojeon-w2.json', label: '2주차 · 향가', date: '1/16(토)', releaseDate: '2027-01-09', area: '향가', status: 'active' },
+      { week: 3, file: 'data/hw-y27-oreum-gojeon-w3.json', label: '3주차 · 고려 가요', date: '1/23(토)', releaseDate: '2027-01-16', area: '고려 가요', status: 'active' },
+      { week: 4, file: 'data/hw-y27-oreum-gojeon-w4.json', label: '4주차 · 평시조와 사설시조, 연시조 ①', date: '1/30(토)', releaseDate: '2027-01-23', area: '시조', status: 'active' },
+      { week: 5, file: 'data/hw-y27-oreum-gojeon-w5.json', label: '5주차 · 경기체가와 한시, 연시조 ②', date: '2/13(토)', releaseDate: '2027-01-30', area: '한시, 시조', status: 'active' },
+      { week: 6, file: 'data/hw-y27-oreum-gojeon-w6.json', label: '6주차 · 연시조 ③', date: '2/20(토)', releaseDate: '2027-02-13', area: '시조', status: 'active' },
+      { week: 7, file: 'data/hw-y27-oreum-gojeon-w7.json', label: '7주차 · 가사', date: '2/27(토)', releaseDate: '2027-02-20', area: '가사', status: 'active' },
+      { week: 8, file: 'data/hw-y27-oreum-gojeon-w8.json', label: '8주차 · 조선 후기 가사', date: '다음 과정 첫 수업', releaseDate: '2027-02-27', area: '가사', status: 'active' }
+    ]
+  },
+  {
+    id: 'y27-oreum-gojeon-sat-yedam',
+    year: 2027,
+    academy: 'oreum',
+    name: '고전문학 통합반 (토 예담T)',
+    grade: '예비 고1, 고2',
+    period: '2027 겨울 · 토 14:00',
+    desc: '고전 시가 8주 완성. 교재 문제편 350문항을 8주 숙제로 모두 풉니다.',
+    weeks: [
+      { week: 1, file: 'data/hw-y27-oreum-gojeon-w1.json', label: '1주차 · OT, 고전 문학의 이해와 고대가요', date: '1/9(토)', releaseDate: '2027-01-02', area: '고대가요', status: 'active' },
+      { week: 2, file: 'data/hw-y27-oreum-gojeon-w2.json', label: '2주차 · 향가', date: '1/16(토)', releaseDate: '2027-01-09', area: '향가', status: 'active' },
+      { week: 3, file: 'data/hw-y27-oreum-gojeon-w3.json', label: '3주차 · 고려 가요', date: '1/23(토)', releaseDate: '2027-01-16', area: '고려 가요', status: 'active' },
+      { week: 4, file: 'data/hw-y27-oreum-gojeon-w4.json', label: '4주차 · 평시조와 사설시조, 연시조 ①', date: '1/30(토)', releaseDate: '2027-01-23', area: '시조', status: 'active' },
+      { week: 5, file: 'data/hw-y27-oreum-gojeon-w5.json', label: '5주차 · 경기체가와 한시, 연시조 ②', date: '2/13(토)', releaseDate: '2027-01-30', area: '한시, 시조', status: 'active' },
+      { week: 6, file: 'data/hw-y27-oreum-gojeon-w6.json', label: '6주차 · 연시조 ③', date: '2/20(토)', releaseDate: '2027-02-13', area: '시조', status: 'active' },
+      { week: 7, file: 'data/hw-y27-oreum-gojeon-w7.json', label: '7주차 · 가사', date: '2/27(토)', releaseDate: '2027-02-20', area: '가사', status: 'active' },
+      { week: 8, file: 'data/hw-y27-oreum-gojeon-w8.json', label: '8주차 · 조선 후기 가사', date: '다음 과정 첫 수업', releaseDate: '2027-02-27', area: '가사', status: 'active' }
+    ]
+  },
+  {
+    id: 'y27-oreum-gojeon-sun-jiyeon',
+    year: 2027,
+    academy: 'oreum',
+    name: '고전문학 (일 지연T)',
+    grade: '예비 고2',
+    period: '2027 겨울 · 일 10:00',
+    desc: '고전 시가 8주 완성. 교재 문제편 350문항을 8주 숙제로 모두 풉니다.',
+    weeks: [
+      { week: 1, file: 'data/hw-y27-oreum-gojeon-w1.json', label: '1주차 · OT, 고전 문학의 이해와 고대가요', date: '1/10(일)', releaseDate: '2027-01-03', area: '고대가요', status: 'active' },
+      { week: 2, file: 'data/hw-y27-oreum-gojeon-w2.json', label: '2주차 · 향가', date: '1/17(일)', releaseDate: '2027-01-10', area: '향가', status: 'active' },
+      { week: 3, file: 'data/hw-y27-oreum-gojeon-w3.json', label: '3주차 · 고려 가요', date: '1/24(일)', releaseDate: '2027-01-17', area: '고려 가요', status: 'active' },
+      { week: 4, file: 'data/hw-y27-oreum-gojeon-w4.json', label: '4주차 · 평시조와 사설시조, 연시조 ①', date: '1/31(일)', releaseDate: '2027-01-24', area: '시조', status: 'active' },
+      { week: 5, file: 'data/hw-y27-oreum-gojeon-w5.json', label: '5주차 · 경기체가와 한시, 연시조 ②', date: '2/14(일)', releaseDate: '2027-01-31', area: '한시, 시조', status: 'active' },
+      { week: 6, file: 'data/hw-y27-oreum-gojeon-w6.json', label: '6주차 · 연시조 ③', date: '2/21(일)', releaseDate: '2027-02-14', area: '시조', status: 'active' },
+      { week: 7, file: 'data/hw-y27-oreum-gojeon-w7.json', label: '7주차 · 가사', date: '2/28(일)', releaseDate: '2027-02-21', area: '가사', status: 'active' },
+      { week: 8, file: 'data/hw-y27-oreum-gojeon-w8.json', label: '8주차 · 조선 후기 가사', date: '다음 과정 첫 수업', releaseDate: '2027-02-28', area: '가사', status: 'active' }
+    ]
+  },
   {
     id: 'y27-oreum-go3',
     year: 2027,
