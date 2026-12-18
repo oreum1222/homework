@@ -653,10 +653,10 @@ function renderWeeks(courseId, monthKey){
     STATE.monthKey = null; STATE.monthLabel = null;
     weeks = course.weeks||[]; backFn = ()=>renderCourses();
   }
-  // releaseDate가 미래인 주차는 잠긴 카드로 보여 줌(공개일이 되면 자동으로 열림)
+  // releaseDate가 미래인 주차도 바로 열어 둠(원장님 지시 2026-12-18). 카드에 배부일만 표시
   const _todayStr = new Date().toISOString().slice(0,10);
   const isLocked = w=> !!w.releaseDate && String(w.releaseDate) > _todayStr;
-  const relLabel = w=>{ const d=String(w.releaseDate).split('-'); return (+d[1])+'/'+(+d[2])+' 공개'; };
+  const relLabel = w=>{ const d=String(w.releaseDate).split('-'); return (+d[1])+'/'+(+d[2])+' 배부'; };
   weeks = weeks||[];
   clear(root);
   root.appendChild(el('div',{class:'back-bar'}, el('button',{class:'back-link',onclick:backFn}, month?'← 월 선택으로':'← 수업 선택으로')));
@@ -671,16 +671,16 @@ function renderWeeks(courseId, monthKey){
   const _activeWks = weeks.filter(w=>w.status==='active' && !isLocked(w)).map(w=>w.week);
   const _curWk = _activeWks.length ? Math.max.apply(null,_activeWks) : null;
   weeks.filter(w=>!isLocked(w)).reverse().concat(weeks.filter(isLocked)).forEach(w=>{   // 열린 주차는 최근 것이 위로, 잠긴 주차는 그 아래 순서대로
-    const locked = isLocked(w);
-    const tentative = w.status==='tentative' || locked;
-    const effStatus = locked ? 'tentative' : ((w.status==='active' && _curWk!=null && w.week!==_curWk) ? 'done' : w.status);
-    const card = el('button',{class:'exam-card', onclick: locked?(()=>alert(relLabel(w)+' 예정인 주차입니다. 그날부터 검사할 수 있습니다.')):(tentative?(()=>alert('아직 준비 중인 주차입니다.')):(()=>loadWeek(courseId, monthKey||null, w.week)))});
+    const locked = isLocked(w);   // 잠그지 않음. 배부일 표시용
+    const tentative = w.status==='tentative';
+    const effStatus = locked ? w.status : ((w.status==='active' && _curWk!=null && w.week!==_curWk) ? 'done' : w.status);
+    const card = el('button',{class:'exam-card', onclick: tentative?(()=>alert('아직 준비 중인 주차입니다.')):(()=>loadWeek(courseId, monthKey||null, w.week))});
     if(tentative) card.style.opacity='0.6';
     card.appendChild(el('div',{class:'card-top'},
       el('div',{class:'card-meta-left'},
         el('span',{class:'card-num'}, w.tag || ('주차 '+String(w.week).padStart(2,'0'))),
         w.area ? el('span',{class:'card-grade'}, w.area) : null,
-        el('span',{class:'card-status '+statusClass(effStatus)}, locked ? relLabel(w) : statusLabel(effStatus)),
+        el('span',{class:'card-status '+statusClass(effStatus)}, (locked && !tentative) ? relLabel(w) : statusLabel(effStatus)),
         w.date ? el('span',{class:'card-date'}, '검사일 '+w.date) : null
       ),
       el('span',{class:'card-arrow'},'→')
