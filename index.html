@@ -73,6 +73,13 @@ body.landing .corner-logo{display:none}
 .aca-desc{margin-top:6px;font-size:0.9rem;color:var(--text-muted)}
 .aca-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .aca-chip{font-size:0.82rem;color:var(--text-secondary);padding:6px 12px;border-radius:999px;background:rgba(246,246,244,.04);border:1px solid var(--border-line);white-space:nowrap}
+.group-head{display:block;width:100%;background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font-family:inherit;cursor:pointer}
+.group-arrow{transition:transform .2s}
+.group-card.open .group-arrow{transform:rotate(180deg)}
+.class-picks[hidden]{display:none}
+.class-picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.class-pick{font-family:inherit;font-size:0.9rem;color:var(--text-primary,inherit);padding:9px 16px;border-radius:999px;background:transparent;border:1px solid var(--border-line);cursor:pointer;transition:border-color .2s,background .2s}
+.class-pick:hover{border-color:var(--accent-line);background:var(--accent-dim)}
 .aca-go{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:1.15rem;transition:all .2s}
 .exam-card:hover .aca-go{background:var(--gold);border-color:var(--gold);color:#0e0f13;transform:translateX(3px)}
 @media (max-width:640px){.aca-card{padding:22px 20px;gap:16px}.aca-name{font-size:1.2rem}.aca-go{width:38px;height:38px}}
@@ -542,64 +549,30 @@ function renderCourses(academyId){
 }
 
 // 묶음 카드(숙제가 같은 여러 반) → 누르면 요일 반 선택
-function groupCard(u, idx){
-  const card = el('button',{class:'exam-card', onclick:()=>renderGroup(u.group)});
+function groupCard(u, idx){   // 카드를 누르면 반 목록이 펼쳐지고 다시 누르면 접힘
+  const card = el('div',{class:'exam-card group-card'});
   const wk = (u.members[0].weeks||[]).length;
-  card.appendChild(el('div',{class:'card-top'},
+  const arrow = el('span',{class:'card-arrow group-arrow'},'▾');
+  const head = el('button',{class:'group-head','aria-expanded':'false'});
+  head.appendChild(el('div',{class:'card-top'},
     el('div',{class:'card-meta-left'},
       el('span',{class:'card-num'}, '강좌 '+String(idx+1).padStart(2,'0')),
       el('span',{class:'card-grade'}, uniqGrades(u.members)||'전체'),
-      el('span',{class:'card-status '+statusClass('active')}, '2027 겨울')
+      el('span',{class:'card-status '+statusClass('active')}, '2027 겨울 · '+wk+'주차')
     ),
-    el('span',{class:'card-arrow'},'→')
+    arrow
   ));
-  card.appendChild(el('div',{class:'card-name'}, u.name));
-  card.appendChild(el('div',{class:'card-date'}, '모든 반 숙제가 같습니다. 다니는 반은 다음 화면에서 고릅니다.'));
-  card.appendChild(el('div',{class:'card-body'},
-    el('div',{class:'card-body-block'},
-      el('span',{class:'body-label'},'주차'),
-      el('span',{class:'body-value',html:`<strong>${wk}주차</strong> 구성`})
-    ),
-    el('div',{class:'card-body-block'},
-      el('span',{class:'body-label'},'반'),
-      el('span',{class:'body-value',html:`<strong>${u.members.length}개 반</strong>`})
-    )
-  ));
-  return card;
-}
-
-// ─────────────────── View 1-1: 묶음 안에서 반 선택 ───────────────────
-function renderGroup(group){
-  const members = COURSES.filter(c=>c.group===group && !c.archived);
-  if(!members.length){ renderCourses(); return; }
-  STATE.view='group'; STATE.academyId=academyOf(members[0]); STATE.courseId=null;
-  window.scrollTo(0,0);
-  document.body.classList.remove('landing');
-  clear(root);
-  root.appendChild(el('div',{class:'back-bar'}, el('button',{class:'back-link',onclick:()=>renderCourses()},'← 수업 선택으로')));
-  root.appendChild(el('div',{class:'diag-header'},
-    el('span',{class:'exam-tag'},'수업 · 반 선택'),
-    el('h1',{class:'diag-title'}, group),
-    el('p',{class:'diag-sub'}, '숙제는 모든 반이 같습니다. 다니는 반을 골라 주세요.')
-  ));
-  const list = el('div',{class:'exam-list'});
-  members.forEach(c=>{
+  head.appendChild(el('div',{class:'card-name'}, u.name));
+  head.appendChild(el('div',{class:'card-date'}, '눌러서 다니는 반을 고르세요. 숙제는 모든 반이 같습니다.'));
+  const picks = el('div',{class:'class-picks'}, ...u.members.map(c=>{
     const m = String(c.name).match(/\(([^)]*)\)\s*$/);
-    const label = m ? m[1] : c.name;
-    const extra = String(c.name).replace(group,'').replace(/\([^)]*\)\s*$/,'').trim();
-    const card = el('button',{class:'exam-card', onclick:()=>openCourse(c.id)});
-    card.appendChild(el('div',{class:'card-top'},
-      el('div',{class:'card-meta-left'},
-        el('span',{class:'card-grade'}, c.grade||'전체'),
-        el('span',{class:'card-status '+statusClass('active')}, c.period||'운영중')
-      ),
-      el('span',{class:'card-arrow'},'→')
-    ));
-    card.appendChild(el('div',{class:'card-name'}, label + (extra?(' · '+extra):'')));
-    list.appendChild(card);
-  });
-  root.appendChild(list);
-  appendFooter();
+    const extra = String(c.name).replace(u.group,'').replace(/\([^)]*\)\s*$/,'').trim();
+    return el('button',{class:'class-pick', onclick:()=>openCourse(c.id)}, (m?m[1]:c.name)+(extra?(' · '+extra):''));
+  }));
+  picks.hidden = true;
+  head.onclick = ()=>{ const open = picks.hidden; picks.hidden = !open; head.setAttribute('aria-expanded', String(open)); card.classList.toggle('open', open); };
+  card.appendChild(head); card.appendChild(picks);
+  return card;
 }
 
 // ─────────────────── 강좌 진입 분기 (월별 vs 평면) ───────────────────
@@ -672,13 +645,13 @@ function renderWeeks(courseId, monthKey){
     weeks = month.weeks||[]; backFn = ()=>renderMonths(courseId);
   } else {
     STATE.monthKey = null; STATE.monthLabel = null;
-    weeks = course.weeks||[]; backFn = course.group ? (()=>renderGroup(course.group)) : (()=>renderCourses());
+    weeks = course.weeks||[]; backFn = ()=>renderCourses();
   }
   // releaseDate가 미래인 주차는 학생에게 숨김(백엔드엔 존재, 날짜가 되면 자동 노출)
   { const _todayStr = new Date().toISOString().slice(0,10);
     weeks = (weeks||[]).filter(w=> !w.releaseDate || String(w.releaseDate) <= _todayStr); }
   clear(root);
-  root.appendChild(el('div',{class:'back-bar'}, el('button',{class:'back-link',onclick:backFn}, month?'← 월 선택으로':(course.group?'← 반 선택으로':'← 수업 선택으로'))));
+  root.appendChild(el('div',{class:'back-bar'}, el('button',{class:'back-link',onclick:backFn}, month?'← 월 선택으로':'← 수업 선택으로')));
   root.appendChild(el('div',{class:'diag-header'},
     el('span',{class:'exam-tag'}, month? (course.name+' · '+month.month) : '수업 · 주차 선택'),
     el('h1',{class:'diag-title'}, month? (month.month+' 과제') : course.name),
