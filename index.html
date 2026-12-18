@@ -79,6 +79,7 @@ body.landing .corner-logo{display:none}
 .class-picks[hidden]{display:none}
 .class-picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .class-pick{font-family:inherit;font-size:0.9rem;color:var(--text-primary,inherit);padding:9px 16px;border-radius:999px;background:transparent;border:1px solid var(--border-line);cursor:pointer;transition:border-color .2s,background .2s}
+.pick-day{font-weight:800;font-size:1.08em;color:inherit;margin-right:2px}
 .class-pick:hover{border-color:var(--accent-line);background:var(--accent-dim)}
 .aca-go{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:1.15rem;transition:all .2s}
 .exam-card:hover .aca-go{background:var(--gold);border-color:var(--gold);color:#0e0f13;transform:translateX(3px)}
@@ -567,7 +568,12 @@ function groupCard(u, idx){   // 카드를 누르면 반 목록이 펼쳐지고 
   const picks = el('div',{class:'class-picks'}, ...u.members.map(c=>{
     const m = String(c.name).match(/\(([^)]*)\)\s*$/);
     const extra = String(c.name).replace(u.group,'').replace(/\([^)]*\)\s*$/,'').trim();
-    return el('button',{class:'class-pick', onclick:()=>openCourse(c.id)}, (m?m[1]:c.name)+(extra?(' · '+extra):''));
+    const lab = (m?m[1]:c.name)+(extra?(' · '+extra):'');
+    const dm = lab.match(/^([월화수목금토일])\s+(.*)$/);   // 요일만 굵게
+    const btn = el('button',{class:'class-pick', onclick:()=>openCourse(c.id)});
+    if(dm){ btn.appendChild(el('strong',{class:'pick-day'}, dm[1])); btn.appendChild(document.createTextNode(' '+dm[2])); }
+    else btn.textContent = lab;
+    return btn;
   }));
   picks.hidden = true;
   head.onclick = ()=>{ const open = picks.hidden; picks.hidden = !open; head.setAttribute('aria-expanded', String(open)); card.classList.toggle('open', open); };
@@ -647,9 +653,11 @@ function renderWeeks(courseId, monthKey){
     STATE.monthKey = null; STATE.monthLabel = null;
     weeks = course.weeks||[]; backFn = ()=>renderCourses();
   }
-  // releaseDate가 미래인 주차는 학생에게 숨김(백엔드엔 존재, 날짜가 되면 자동 노출)
-  { const _todayStr = new Date().toISOString().slice(0,10);
-    weeks = (weeks||[]).filter(w=> !w.releaseDate || String(w.releaseDate) <= _todayStr); }
+  // releaseDate가 미래인 주차는 잠긴 카드로 보여 줌(공개일이 되면 자동으로 열림)
+  const _todayStr = new Date().toISOString().slice(0,10);
+  const isLocked = w=> !!w.releaseDate && String(w.releaseDate) > _todayStr;
+  const relLabel = w=>{ const d=String(w.releaseDate).split('-'); return (+d[1])+'/'+(+d[2])+' 공개'; };
+  weeks = weeks||[];
   clear(root);
   root.appendChild(el('div',{class:'back-bar'}, el('button',{class:'back-link',onclick:backFn}, month?'← 월 선택으로':'← 수업 선택으로')));
   root.appendChild(el('div',{class:'diag-header'},
@@ -660,18 +668,19 @@ function renderWeeks(courseId, monthKey){
   if(!weeks.length){ root.appendChild(el('div',{class:'error-box'},'아직 등록된 주차가 없습니다.')); appendFooter(); return; }
   const list = el('div',{class:'exam-list'});
   // 마지막(가장 높은) active 주차만 '진행중', 그 앞의 active 주차는 '완료'로 표시
-  const _activeWks = weeks.filter(w=>w.status==='active').map(w=>w.week);
+  const _activeWks = weeks.filter(w=>w.status==='active' && !isLocked(w)).map(w=>w.week);
   const _curWk = _activeWks.length ? Math.max.apply(null,_activeWks) : null;
-  weeks.slice().reverse().forEach(w=>{   // 최근 검사일(높은 주차)이 위로
-    const tentative = w.status==='tentative';
-    const effStatus = (w.status==='active' && _curWk!=null && w.week!==_curWk) ? 'done' : w.status;
-    const card = el('button',{class:'exam-card', onclick: tentative?(()=>alert('아직 준비 중인 주차입니다.')):(()=>loadWeek(courseId, monthKey||null, w.week))});
+  weeks.filter(w=>!isLocked(w)).reverse().concat(weeks.filter(isLocked)).forEach(w=>{   // 열린 주차는 최근 것이 위로, 잠긴 주차는 그 아래 순서대로
+    const locked = isLocked(w);
+    const tentative = w.status==='tentative' || locked;
+    const effStatus = locked ? 'tentative' : ((w.status==='active' && _curWk!=null && w.week!==_curWk) ? 'done' : w.status);
+    const card = el('button',{class:'exam-card', onclick: locked?(()=>alert(relLabel(w)+' 예정인 주차입니다. 그날부터 검사할 수 있습니다.')):(tentative?(()=>alert('아직 준비 중인 주차입니다.')):(()=>loadWeek(courseId, monthKey||null, w.week)))});
     if(tentative) card.style.opacity='0.6';
     card.appendChild(el('div',{class:'card-top'},
       el('div',{class:'card-meta-left'},
         el('span',{class:'card-num'}, w.tag || ('주차 '+String(w.week).padStart(2,'0'))),
         w.area ? el('span',{class:'card-grade'}, w.area) : null,
-        el('span',{class:'card-status '+statusClass(effStatus)}, statusLabel(effStatus)),
+        el('span',{class:'card-status '+statusClass(effStatus)}, locked ? relLabel(w) : statusLabel(effStatus)),
         w.date ? el('span',{class:'card-date'}, '검사일 '+w.date) : null
       ),
       el('span',{class:'card-arrow'},'→')
