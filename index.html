@@ -1330,7 +1330,7 @@ function pickBox_(q, pk){
   if(pk==='모름'){ box.appendChild(el('div',{class:'mp-line'},'답을 고르지 못한 문항이에요. 아래 해설의 정답 근거부터 읽어 보세요.')); return box; }
   if(q.answer && pk===q.answer){ box.appendChild(el('div',{class:'mp-line'},'정답과 같은 번호('+pk+')를 골랐는데 틀렸다고 표시했어요. 채점을 다시 확인해 보세요.')); return box; }
   const c = (STATE.data.trapCatalog||{})[(q.traps||{})[pk]];
-  if(c) box.appendChild(el('div',{class:'mp-head'}, el('span',{},'걸린 함정'), el('span',{class:'mp-trap'}, c.name)));
+  if(c) box.appendChild(el('div',{class:'mp-head'}, el('span',{},'함정'), el('span',{class:'mp-trap'}, c.name)));
   const why = (q.odapByOpt||{})[pk];
   if(why) box.appendChild(q.polarity==='-'
     ? el('div',{class:'mp-line'}, '이 선지는 '+(STATE.data.passageWord||'작품')+'에 맞는 설명이에요. '+why)
