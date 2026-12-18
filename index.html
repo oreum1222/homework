@@ -813,12 +813,9 @@ function renderStep1(){
     el('button',{type:'button', class:'hw-btn undone'+(STATE.didHw==='undone'?' on':''), onclick:()=>{STATE.didHw='undone'; nextFromStep1();}}, '숙제를 안 하였습니다'),
     el('button',{type:'button', class:'hw-btn forgot'+(STATE.didHw==='forgot'?' on':''), onclick:()=>{STATE.didHw='forgot'; nextFromStep1();}}, '숙제를 안 가져왔습니다')
   );
-  // 아주 열심히(조금 특별한 숙제 검사): 오답 마킹 때 고른 답까지 받아 오답을 더 자세히 분석한다
-  const great = el('button',{type:'button', class:'hw-btn great'+(STATE.didHw==='great'?' on':''), onclick:()=>{STATE.didHw='great'; nextFromStep1();}},
-    el('span',{class:'great-k'},'숙제를 아주 열심히 하였습니다'), el('span',{class:'great-s'},'*조금 특별한 숙제 검사 · 틀린 문항마다 내가 고른 답도 적어요'));
+  // '아주 열심히' 버튼은 없앰(2026-12-18 원장님): 숙제를 한 학생은 모두 틀린 문항마다 고른 답을 적는다
   hwRow.appendChild(choice);
-  hwRow.appendChild(el('div',{class:'hw-choice', style:'margin-top:12px'}, great));
-  hwRow.appendChild(el('div',{class:'hint'}, '선택하면 바로 다음 단계로 넘어갑니다. (이름·학교를 먼저 입력해 주세요)'));
+  hwRow.appendChild(el('div',{class:'hint'}, '선택하면 바로 다음 단계로 넘어갑니다. 숙제를 했으면 틀린 문항마다 내가 고른 답도 적어요. (이름, 학교를 먼저 입력해 주세요)'));
   form.appendChild(hwRow);
   root.appendChild(form);
 }
@@ -846,7 +843,7 @@ function nextFromStep1(){
 }
 function isGreat_(){ return STATE.didHw==='great'; }
 // 틀린 문항에 고른 선지를 받는가: '아주 열심히' 학생, 또는 주차 파일에 pickAll이 있으면 숙제를 한 학생 모두(2026-12-18 원장님, 오름 고전문학)
-function wantsPick_(){ return isGreat_() || (!!(STATE.data && STATE.data.pickAll) && STATE.didHw==='done'); }
+function wantsPick_(){ return isGreat_() || STATE.didHw==='done'; }   // 숙제를 한 학생은 모두(2026-12-18 원장님)
 function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function dueRange(){ const t=new Date(); t.setHours(0,0,0,0); const m=new Date(t); m.setDate(m.getDate()+7); const f=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); return {min:f(t), max:f(m)}; }
 function fmtKDate(v){ if(!v) return ''; const d=new Date(v+'T00:00:00'); if(isNaN(d.getTime())) return ''; const days=['일','월','화','수','목','금','토']; return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+days[d.getDay()]+'요일'; }
