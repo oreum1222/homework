@@ -372,7 +372,7 @@ body.landing .corner-logo{display:none}
 <script src="data/courses.js?v=20260805c"></script>
 <script>
 // ─────────────────── Globals ───────────────────
-let SCRIPT_URL = null, DASH_PASSWORD = null;
+let SCRIPT_URL = null, DASH_PASSWORD = null, ALIM_URL = null;
 let BRAND = '오름 국어 연구소', TEACHER = '가경T', LOGO_URL = '';
 const COURSES = window.COURSE_LIST || [];
 const root = document.getElementById('root');
@@ -424,6 +424,7 @@ function loadConfig(){
       BRAND = c.BRAND || BRAND;
       TEACHER = c.TEACHER || TEACHER;
       LOGO_URL = c.LOGO_URL || '';
+      ALIM_URL = c.ALIM_URL || null;
     }
     resolve();
   });
@@ -914,6 +915,7 @@ function submitOath(){
     week:STATE.week, weekLabel:wm.label, month:wm.month||STATE.monthLabel||'', name:s.name, school:s.school, grade:s.grade,
     완수상태:'아직 시작 못 함', 완수예정일:dueK, 미완사유:reason, 성실도:'', 제출방식:'각서' };
   postForm_(rec);
+  sendToAlim_(rec);
   // 2) 각서 문자 자동발송(서버가 명단에서 본인 번호로 학부모+학생 발송)
   let body='action=oathSend&type='+oathType+'&name='+encodeURIComponent(s.name)+'&dueDate='+encodeURIComponent(dueK)+'&courseId='+encodeURIComponent(STATE.courseId);
   if(forgot) body+='&method='+encodeURIComponent(STATE.oathMethod);
@@ -929,6 +931,22 @@ function submitOath(){
         else fb.appendChild(el('div',{class:'submit-msg submit-err'},'각서는 기록됐지만 문자 발송에 실패했어요: '+(d.error||'')+'. '+TEACHER+'에게 알려주세요.'));
       }
     }).catch(e=>{ if(fb) fb.innerHTML='<div class="submit-msg submit-err">전송 오류: '+e.message+'</div>'; if(btn){ btn.disabled=false; btn.textContent='각서 제출 + 문자 발송'; } });
+}
+// 알림장(oreum-alim)으로 같은 제출 보내기: [오름] 강좌만. 시트 저장과 따로 돌고, 실패해도 학생 화면에는 영향이 없다.
+// 알림장은 그 강좌와 이어 둔 반 명단에 있는 학생 것만 저장한다(2026-12-16).
+const ALIM_FIELDS = ['timestamp','courseId','week','weekLabel','name','school','grade',
+  '정답률','맞은개수','틀린개수','총문항','틀린문항','완수상태','과제해결정도','제출방식'];
+function sendToAlim_(data){
+  try{
+    if(!ALIM_URL || !data) return;
+    const course = COURSES.find(c=>c.id===data.courseId);
+    if(!course || academyOf(course)!=='oreum') return;
+    const body = {};
+    ALIM_FIELDS.forEach(k=>{ body[k] = data[k]==null ? '' : String(data[k]); });
+    // text/plain + no-cors: 미리 묻는 요청 없이 한 번에 보낸다. keepalive: 화면을 떠나도 끝까지 보낸다.
+    fetch(ALIM_URL, { method:'POST', mode:'no-cors', keepalive:true,
+      headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify(body) }).catch(()=>{});
+  }catch(e){}
 }
 function postForm_(data){
   const iframe=document.createElement('iframe'); iframe.name='hwpost_'+Date.now(); iframe.style.display='none'; document.body.appendChild(iframe);
@@ -1725,6 +1743,7 @@ function submitResult(isManual){
     const inp=document.createElement('input'); inp.type='hidden'; inp.name=k; inp.value=String(v); form.appendChild(inp);
   });
   document.body.appendChild(form); form.submit();
+  sendToAlim_(data);
 
   setTimeout(()=>{
     if(btn){ btn.textContent='결과 다시 보내기'; btn.disabled=false; }

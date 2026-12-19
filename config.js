@@ -13,6 +13,9 @@ window.OREUM_HW_CONFIG = {
   // 숙제 전용 Google Apps Script 웹앱 URL (배포 후 붙여넣기)
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwQ30abPMwhN8OPS9FfaSIPwd3FtH6VLljuELWifzBwY_gr20Vh4kursrj8VNY_kgb9EA/exec",
 
+  // 알림장: [오름] 강좌 제출을 시트와 함께 여기로도 보냄. 비우면 보내지 않음
+  ALIM_URL: "https://oreum-alim.vercel.app/api/homework-check",
+
   // 강사 대시보드 비밀번호 — 본인만 알기 (필요 시 수정)
 
   // 브랜드 표기 (학생 화면·리포트 푸터에 노출)
