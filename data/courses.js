@@ -243,7 +243,7 @@ window.COURSE_LIST = [
     group: '고전문학',   // 숙제가 같은 반끼리 학생 화면에서 한 카드로 묶음
     grade: '예비 고2',
     period: '2027 겨울 · 화 10:00',
-    desc: '고전 시가 8주 완성. 교재 문제편 350문항을 8주 숙제로 모두 풉니다.',
+    desc: '고전 시가 8주 완성. 교재 문제편 382문항을 8주 숙제로 모두 풉니다.',
     weeks: [
       { week: 1, file: 'data/hw-y27-oreum-gojeon-w1.json', label: '1주차 · OT, 고전 문학의 이해와 고대가요', date: '1/12(화)', releaseDate: '2027-01-05', area: '고대가요', status: 'active' },
       { week: 2, file: 'data/hw-y27-oreum-gojeon-w2.json', label: '2주차 · 향가', date: '1/19(화)', releaseDate: '2027-01-12', area: '향가', status: 'active' },
@@ -263,7 +263,7 @@ window.COURSE_LIST = [
     group: '고전문학',   // 숙제가 같은 반끼리 학생 화면에서 한 카드로 묶음
     grade: '예비 고2',
     period: '2027 겨울 · 목 10:00',
-    desc: '고전 시가 8주 완성. 교재 문제편 350문항을 8주 숙제로 모두 풉니다.',
+    desc: '고전 시가 8주 완성. 교재 문제편 382문항을 8주 숙제로 모두 풉니다.',
     weeks: [
       { week: 1, file: 'data/hw-y27-oreum-gojeon-w1.json', label: '1주차 · OT, 고전 문학의 이해와 고대가요', date: '1/14(목)', releaseDate: '2027-01-07', area: '고대가요', status: 'active' },
       { week: 2, file: 'data/hw-y27-oreum-gojeon-w2.json', label: '2주차 · 향가', date: '1/21(목)', releaseDate: '2027-01-14', area: '향가', status: 'active' },
@@ -283,7 +283,7 @@ window.COURSE_LIST = [
     group: '고전문학',   // 숙제가 같은 반끼리 학생 화면에서 한 카드로 묶음
     grade: '예비 고2',
     period: '2027 겨울 · 토 14:00',
-    desc: '고전 시가 8주 완성. 교재 문제편 350문항을 8주 숙제로 모두 풉니다.',
+    desc: '고전 시가 8주 완성. 교재 문제편 382문항을 8주 숙제로 모두 풉니다.',
     weeks: [
       { week: 1, file: 'data/hw-y27-oreum-gojeon-w1.json', label: '1주차 · OT, 고전 문학의 이해와 고대가요', date: '1/9(토)', releaseDate: '2027-01-02', area: '고대가요', status: 'active' },
       { week: 2, file: 'data/hw-y27-oreum-gojeon-w2.json', label: '2주차 · 향가', date: '1/16(토)', releaseDate: '2027-01-09', area: '향가', status: 'active' },
@@ -303,7 +303,7 @@ window.COURSE_LIST = [
     group: '고전문학',   // 숙제가 같은 반끼리 학생 화면에서 한 카드로 묶음
     grade: '예비 고1, 고2',
     period: '2027 겨울 · 토 14:00',
-    desc: '고전 시가 8주 완성. 교재 문제편 350문항을 8주 숙제로 모두 풉니다.',
+    desc: '고전 시가 8주 완성. 교재 문제편 382문항을 8주 숙제로 모두 풉니다.',
     weeks: [
       { week: 1, file: 'data/hw-y27-oreum-gojeon-w1.json', label: '1주차 · OT, 고전 문학의 이해와 고대가요', date: '1/9(토)', releaseDate: '2027-01-02', area: '고대가요', status: 'active' },
       { week: 2, file: 'data/hw-y27-oreum-gojeon-w2.json', label: '2주차 · 향가', date: '1/16(토)', releaseDate: '2027-01-09', area: '향가', status: 'active' },
@@ -323,7 +323,7 @@ window.COURSE_LIST = [
     group: '고전문학',   // 숙제가 같은 반끼리 학생 화면에서 한 카드로 묶음
     grade: '예비 고2',
     period: '2027 겨울 · 일 10:00',
-    desc: '고전 시가 8주 완성. 교재 문제편 350문항을 8주 숙제로 모두 풉니다.',
+    desc: '고전 시가 8주 완성. 교재 문제편 382문항을 8주 숙제로 모두 풉니다.',
     weeks: [
       { week: 1, file: 'data/hw-y27-oreum-gojeon-w1.json', label: '1주차 · OT, 고전 문학의 이해와 고대가요', date: '1/10(일)', releaseDate: '2027-01-03', area: '고대가요', status: 'active' },
       { week: 2, file: 'data/hw-y27-oreum-gojeon-w2.json', label: '2주차 · 향가', date: '1/17(일)', releaseDate: '2027-01-10', area: '향가', status: 'active' },
