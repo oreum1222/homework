@@ -215,11 +215,33 @@ window.COURSE_LIST = [
       { week: 8, file: 'data/hw-y27-oreum-h2-suneung-w8.json', label: '8주차 · 독해 심화 ② 영역별 특성에 따른 글 읽기', date: '다음 과정 첫 수업', releaseDate: '2027-02-25', area: '수능 독서', status: 'tentative' }
     ]
   },
+  // 현대문법 다섯 반(2026-12-24 원장님): 숙제 파일은 다섯 반이 함께 쓰고, 반마다 검사일만 다름. 토, 일은 설 연휴(2/6, 2/7) 휴강
+  {
+    id: 'y27-oreum-grammar-wed-jiyeon',
+    year: 2027,
+    academy: 'oreum',
+    name: '현대문법 통합반 (수 지연T)',
+    group: '현대문법 통합반',
+    grade: '예비 고1, 고2',
+    period: '2027 겨울 · 수 14:00',
+    desc: '문법 개념은 고1부터 고3까지 동일하다. 8주 완성 과정.',
+    weeks: [
+      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/13(수)', releaseDate: '2027-01-06', area: '품사', status: 'tentative' },
+      { week: 2, file: 'data/hw-y27-oreum-grammar-w2.json', label: '2주차 · 문장 성분', date: '1/20(수)', releaseDate: '2027-01-13', area: '문장', status: 'tentative' },
+      { week: 3, file: 'data/hw-y27-oreum-grammar-w3.json', label: '3주차 · 형태소와 단어의 짜임새', date: '1/27(수)', releaseDate: '2027-01-20', area: '단어', status: 'tentative' },
+      { week: 4, file: 'data/hw-y27-oreum-grammar-w4.json', label: '4주차 · 문장의 짜임새', date: '2/3(수)', releaseDate: '2027-01-27', area: '문장', status: 'tentative' },
+      { week: 5, file: 'data/hw-y27-oreum-grammar-w5.json', label: '5주차 · 문법 요소 ①', date: '2/10(수)', releaseDate: '2027-02-03', area: '문법 요소', status: 'tentative' },
+      { week: 6, file: 'data/hw-y27-oreum-grammar-w6.json', label: '6주차 · 문법 요소 ②', date: '2/17(수)', releaseDate: '2027-02-10', area: '문법 요소', status: 'tentative' },
+      { week: 7, file: 'data/hw-y27-oreum-grammar-w7.json', label: '7주차 · 음운의 정의와 체계, 음운 변동 ①', date: '2/24(수)', releaseDate: '2027-02-17', area: '음운', status: 'tentative' },
+      { week: 8, file: 'data/hw-y27-oreum-grammar-w8.json', label: '8주차 · 음운 변동 ②', date: '다음 과정 첫 수업', releaseDate: '2027-02-24', area: '음운', status: 'tentative' }
+    ]
+  },
   {
     id: 'y27-oreum-grammar',
     year: 2027,
     academy: 'oreum',
-    name: '현대문법 통합반',
+    name: '현대문법 통합반 (금 가경T)',
+    group: '현대문법 통합반',
     grade: '예비 고1, 고2',
     period: '2027 겨울 · 금 10:00',
     desc: '문법 개념은 고1부터 고3까지 동일하다. 8주 완성 과정.',
@@ -232,6 +254,66 @@ window.COURSE_LIST = [
       { week: 6, file: 'data/hw-y27-oreum-grammar-w6.json', label: '6주차 · 문법 요소 ②', date: '2/19(금)', releaseDate: '2027-02-12', area: '문법 요소', status: 'tentative' },
       { week: 7, file: 'data/hw-y27-oreum-grammar-w7.json', label: '7주차 · 음운의 정의와 체계, 음운 변동 ①', date: '2/26(금)', releaseDate: '2027-02-19', area: '음운', status: 'tentative' },
       { week: 8, file: 'data/hw-y27-oreum-grammar-w8.json', label: '8주차 · 음운 변동 ②', date: '다음 과정 첫 수업', releaseDate: '2027-02-26', area: '음운', status: 'tentative' }
+    ]
+  },
+  {
+    id: 'y27-oreum-grammar-fri-eungyu',
+    year: 2027,
+    academy: 'oreum',
+    name: '현대문법 통합반 (금 은규T)',
+    group: '현대문법 통합반',
+    grade: '예비 고1, 고2',
+    period: '2027 겨울 · 금 14:00',
+    desc: '문법 개념은 고1부터 고3까지 동일하다. 8주 완성 과정.',
+    weeks: [
+      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/15(금)', releaseDate: '2027-01-08', area: '품사', status: 'tentative' },
+      { week: 2, file: 'data/hw-y27-oreum-grammar-w2.json', label: '2주차 · 문장 성분', date: '1/22(금)', releaseDate: '2027-01-15', area: '문장', status: 'tentative' },
+      { week: 3, file: 'data/hw-y27-oreum-grammar-w3.json', label: '3주차 · 형태소와 단어의 짜임새', date: '1/29(금)', releaseDate: '2027-01-22', area: '단어', status: 'tentative' },
+      { week: 4, file: 'data/hw-y27-oreum-grammar-w4.json', label: '4주차 · 문장의 짜임새', date: '2/5(금)', releaseDate: '2027-01-29', area: '문장', status: 'tentative' },
+      { week: 5, file: 'data/hw-y27-oreum-grammar-w5.json', label: '5주차 · 문법 요소 ①', date: '2/12(금)', releaseDate: '2027-02-05', area: '문법 요소', status: 'tentative' },
+      { week: 6, file: 'data/hw-y27-oreum-grammar-w6.json', label: '6주차 · 문법 요소 ②', date: '2/19(금)', releaseDate: '2027-02-12', area: '문법 요소', status: 'tentative' },
+      { week: 7, file: 'data/hw-y27-oreum-grammar-w7.json', label: '7주차 · 음운의 정의와 체계, 음운 변동 ①', date: '2/26(금)', releaseDate: '2027-02-19', area: '음운', status: 'tentative' },
+      { week: 8, file: 'data/hw-y27-oreum-grammar-w8.json', label: '8주차 · 음운 변동 ②', date: '다음 과정 첫 수업', releaseDate: '2027-02-26', area: '음운', status: 'tentative' }
+    ]
+  },
+  {
+    id: 'y27-oreum-grammar-sat-yedam',
+    year: 2027,
+    academy: 'oreum',
+    name: '현대문법 통합반 (토 예담T)',
+    group: '현대문법 통합반',
+    grade: '예비 고1, 고2',
+    period: '2027 겨울 · 토 10:00',
+    desc: '문법 개념은 고1부터 고3까지 동일하다. 8주 완성 과정.',
+    weeks: [
+      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/9(토)', releaseDate: '2027-01-02', area: '품사', status: 'tentative' },
+      { week: 2, file: 'data/hw-y27-oreum-grammar-w2.json', label: '2주차 · 문장 성분', date: '1/16(토)', releaseDate: '2027-01-09', area: '문장', status: 'tentative' },
+      { week: 3, file: 'data/hw-y27-oreum-grammar-w3.json', label: '3주차 · 형태소와 단어의 짜임새', date: '1/23(토)', releaseDate: '2027-01-16', area: '단어', status: 'tentative' },
+      { week: 4, file: 'data/hw-y27-oreum-grammar-w4.json', label: '4주차 · 문장의 짜임새', date: '1/30(토)', releaseDate: '2027-01-23', area: '문장', status: 'tentative' },
+      { week: 5, file: 'data/hw-y27-oreum-grammar-w5.json', label: '5주차 · 문법 요소 ①', date: '2/13(토)', releaseDate: '2027-01-30', area: '문법 요소', status: 'tentative' },
+      { week: 6, file: 'data/hw-y27-oreum-grammar-w6.json', label: '6주차 · 문법 요소 ②', date: '2/20(토)', releaseDate: '2027-02-13', area: '문법 요소', status: 'tentative' },
+      { week: 7, file: 'data/hw-y27-oreum-grammar-w7.json', label: '7주차 · 음운의 정의와 체계, 음운 변동 ①', date: '2/27(토)', releaseDate: '2027-02-20', area: '음운', status: 'tentative' },
+      { week: 8, file: 'data/hw-y27-oreum-grammar-w8.json', label: '8주차 · 음운 변동 ②', date: '다음 과정 첫 수업', releaseDate: '2027-02-27', area: '음운', status: 'tentative' }
+    ]
+  },
+  {
+    id: 'y27-oreum-grammar-sun-eungyu',
+    year: 2027,
+    academy: 'oreum',
+    name: '현대문법 통합반 (일 은규T)',
+    group: '현대문법 통합반',
+    grade: '예비 고1, 고2',
+    period: '2027 겨울 · 일 10:00',
+    desc: '문법 개념은 고1부터 고3까지 동일하다. 8주 완성 과정.',
+    weeks: [
+      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/10(일)', releaseDate: '2027-01-03', area: '품사', status: 'tentative' },
+      { week: 2, file: 'data/hw-y27-oreum-grammar-w2.json', label: '2주차 · 문장 성분', date: '1/17(일)', releaseDate: '2027-01-10', area: '문장', status: 'tentative' },
+      { week: 3, file: 'data/hw-y27-oreum-grammar-w3.json', label: '3주차 · 형태소와 단어의 짜임새', date: '1/24(일)', releaseDate: '2027-01-17', area: '단어', status: 'tentative' },
+      { week: 4, file: 'data/hw-y27-oreum-grammar-w4.json', label: '4주차 · 문장의 짜임새', date: '1/31(일)', releaseDate: '2027-01-24', area: '문장', status: 'tentative' },
+      { week: 5, file: 'data/hw-y27-oreum-grammar-w5.json', label: '5주차 · 문법 요소 ①', date: '2/14(일)', releaseDate: '2027-01-31', area: '문법 요소', status: 'tentative' },
+      { week: 6, file: 'data/hw-y27-oreum-grammar-w6.json', label: '6주차 · 문법 요소 ②', date: '2/21(일)', releaseDate: '2027-02-14', area: '문법 요소', status: 'tentative' },
+      { week: 7, file: 'data/hw-y27-oreum-grammar-w7.json', label: '7주차 · 음운의 정의와 체계, 음운 변동 ①', date: '2/28(일)', releaseDate: '2027-02-21', area: '음운', status: 'tentative' },
+      { week: 8, file: 'data/hw-y27-oreum-grammar-w8.json', label: '8주차 · 음운 변동 ②', date: '다음 과정 첫 수업', releaseDate: '2027-02-28', area: '음운', status: 'tentative' }
     ]
   },
   // 고전문학 다섯 반(2026-12-18 원장님 확정): 숙제 파일은 다섯 반이 함께 쓰고, 반마다 검사일만 다름. 6주차는 설 연휴 뒤로 밀린 반이 있음
