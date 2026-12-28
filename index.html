@@ -386,7 +386,7 @@ const STATE = {
   week: null,          // 시트 전송용 고유 주차값(월별이면 합성값)
   data: null,          // 주차 JSON
   step: 1,
-  student: { name:'', school:'', grade:'고3' },
+  student: { name:'', school:'', grade:'' },   // 학년은 비워 두고 학생이 직접 고름(2026-12-28 원장님)
   wrong: new Set(),    // 틀린 문항 번호(문자열)
   studyAns: {},        // 학습 진단 설문 응답 {번호: 보기index}
   result: null,
@@ -715,8 +715,10 @@ function loadWeek(courseId, monthKey, week){
     STATE.autoSubmitted = false; STATE.teacherView = false; STATE.didHw = null; STATE.oathMethod = null; STATE.pick = {};
     // 학년 기본값 = 선택한 코스의 학년(예: 중3 코스 → '중3'). 예전에 중3 옵션이 없어 다른 학년을 고르던 문제 방지. (명단 매칭은 이름 기준이라 학년값은 표시용)
     var _c = COURSES.find(function(c){ return c.id===STATE.courseId; });
-    if(_c && ['중3','고1','고2','고3','N수'].indexOf(_c.grade)>=0) STATE.student.grade = _c.grade;
-    if(_c && _c.fixedGrade) STATE.student.grade = _c.fixedGrade;   // 한 학년만 듣는 반: 학년 칸 없이 이 값으로 기록(2026-12-28 원장님)
+    // 학년이 섞인 반은 비워 둔다. 앞서 다른 반에서 자동으로 채운 학년도 지운다(직접 고른 학년은 유지).
+    if(STATE.gradeAuto){ STATE.student.grade=''; STATE.gradeAuto=false; }
+    if(_c && ['중3','고1','고2','고3','N수'].indexOf(_c.grade)>=0){ STATE.student.grade = _c.grade; STATE.gradeAuto=true; }
+    if(_c && _c.fixedGrade){ STATE.student.grade = _c.fixedGrade; STATE.gradeAuto=true; }   // 한 학년만 듣는 반: 학년 칸 없이 이 값으로 기록(2026-12-28 원장님)
     renderDiag();
   }).catch(err=>{
     document.getElementById('loading').style.display='none';
@@ -809,7 +811,7 @@ function renderStep1(){
     fixedGrade ? el('div',{class:'form-grid2'}, nameRow, schoolRow) : nameRow,
     fixedGrade ? null : el('div',{class:'form-grid2'},
       schoolRow,
-      formRow('학년','select','grade', STATE.student.grade, null, ['중3','고1','고2','고3','N수'])
+      formRow('학년','select','grade', STATE.student.grade, null, ['','중3','고1','고2','고3','N수'])
     )
   );
   // 숙제 함 / 안 함
@@ -821,7 +823,7 @@ function renderStep1(){
   );
   // '아주 열심히' 버튼은 없앰(2026-12-18 원장님): 숙제를 한 학생은 모두 틀린 문항마다 고른 답을 적는다
   hwRow.appendChild(choice);
-  hwRow.appendChild(el('div',{class:'hint'}, '선택하면 바로 다음 단계로 넘어갑니다. 숙제를 했으면 틀린 문항마다 내가 고른 답도 적어요. (이름, 학교를 먼저 입력해 주세요)'));
+  hwRow.appendChild(el('div',{class:'hint'}, '선택하면 바로 다음 단계로 넘어갑니다. 숙제를 했으면 틀린 문항마다 내가 고른 답도 적어요. '+(fixedGrade?'(이름, 학교를 먼저 입력해 주세요)':'(이름, 학교, 학년을 먼저 입력해 주세요)')));
   form.appendChild(hwRow);
   root.appendChild(form);
 }
@@ -829,8 +831,8 @@ function formRow(label, type, name, value, hint, opts){
   const row = el('div',{class:'form-row'}, el('label',{}, label, el('span',{class:'req'},' *')));
   let input;
   if(type==='select'){
-    input = el('select',{name, oninput:e=>{ STATE.student[name]=e.target.value; }});
-    (opts||['']).forEach(o=>input.appendChild(el('option',{value:o},o)));
+    input = el('select',{name, oninput:e=>{ STATE.student[name]=e.target.value; if(name==='grade') STATE.gradeAuto=false; }});
+    (opts||['']).forEach(o=>input.appendChild(el('option',{value:o}, o||(label+' 선택'))));
     input.value = value || (opts?opts[0]:'');
     if(!STATE.student[name]) STATE.student[name]=input.value;
   } else {
@@ -843,6 +845,7 @@ function nextFromStep1(){
   const s = STATE.student;
   if(!s.name||!s.name.trim()) return alert('이름을 입력해 주세요.');
   if(!s.school||!s.school.trim()) return alert('학교를 입력해 주세요.');
+  if(!s.grade) return alert('학년을 선택해 주세요.');
   if(!STATE.didHw) return alert('오늘 숙제를 했는지 선택해 주세요.');
   if(STATE.didHw==='undone' || STATE.didHw==='forgot'){ STATE.step='oath'; renderDiag(); return; }
   STATE.step=2; renderDiag();
