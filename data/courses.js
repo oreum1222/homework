@@ -173,7 +173,7 @@ window.COURSE_LIST = [
     period: '2027 겨울 · 일 10:00',
     desc: '현대문법 가뿐하게, 경쾌하게! 6회 과정. 2/7 설 연휴 휴강.',
     weeks: [
-      { week: 1, file: 'data/hw-y27-mexx-hwaeon-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/10(일)', releaseDate: '2027-01-03', area: '품사', status: 'tentative' },
+      { week: 1, file: 'data/hw-y27-mexx-hwaeon-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/10(일)', releaseDate: '2027-01-03', area: '품사', status: 'active' },
       { week: 2, file: 'data/hw-y27-mexx-hwaeon-w2.json', label: '2주차 · 문장 성분과 문장의 짜임새', date: '1/17(일)', releaseDate: '2027-01-10', area: '문장', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-mexx-hwaeon-w3.json', label: '3주차 · 형태소와 단어의 짜임새', date: '1/24(일)', releaseDate: '2027-01-17', area: '단어', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-mexx-hwaeon-w4.json', label: '4주차 · 문법 요소(높임, 시간, 피동, 사동, 부정, 인용)', date: '1/31(일)', releaseDate: '2027-01-24', area: '문법 요소', status: 'tentative' },
@@ -190,7 +190,7 @@ window.COURSE_LIST = [
     period: '2027 윈터스쿨 · 월',
     desc: '윈터스쿨 화법과 언어 1월 과정 4주(1/4 개강).',
     weeks: [
-      { week: 1, file: 'data/hw-y27-mexx-winter-hwaeon-w1.json', label: '1주차 · 현대문법 OT, 국어의 품사', date: '1/11(월)', releaseDate: '2027-01-04', area: '품사', status: 'tentative' },
+      { week: 1, file: 'data/hw-y27-mexx-winter-hwaeon-w1.json', label: '1주차 · 현대문법 OT, 국어의 품사', date: '1/11(월)', releaseDate: '2027-01-04', area: '품사', status: 'active' },
       { week: 2, file: 'data/hw-y27-mexx-winter-hwaeon-w2.json', label: '2주차 · 형태소와 단어, 단어의 짜임새', date: '1/18(월)', releaseDate: '2027-01-11', area: '단어', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-mexx-winter-hwaeon-w3.json', label: '3주차 · 음운의 정의와 체계, 음운 변동 ①', date: '1/25(월)', releaseDate: '2027-01-18', area: '음운', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-mexx-winter-hwaeon-w4.json', label: '4주차 · 음운 변동 ②', date: '다음 과정 첫 수업', releaseDate: '2027-01-25', area: '음운', status: 'tentative' }
@@ -226,7 +226,7 @@ window.COURSE_LIST = [
     period: '2027 겨울 · 수 14:00',
     desc: '문법 개념은 고1부터 고3까지 동일하다. 8주 완성 과정.',
     weeks: [
-      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/13(수)', releaseDate: '2027-01-06', area: '품사', status: 'tentative' },
+      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/13(수)', releaseDate: '2027-01-06', area: '품사', status: 'active' },
       { week: 2, file: 'data/hw-y27-oreum-grammar-w2.json', label: '2주차 · 문장 성분', date: '1/20(수)', releaseDate: '2027-01-13', area: '문장', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-oreum-grammar-w3.json', label: '3주차 · 형태소와 단어의 짜임새', date: '1/27(수)', releaseDate: '2027-01-20', area: '단어', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-oreum-grammar-w4.json', label: '4주차 · 문장의 짜임새', date: '2/3(수)', releaseDate: '2027-01-27', area: '문장', status: 'tentative' },
@@ -246,7 +246,7 @@ window.COURSE_LIST = [
     period: '2027 겨울 · 금 10:00',
     desc: '문법 개념은 고1부터 고3까지 동일하다. 8주 완성 과정.',
     weeks: [
-      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/15(금)', releaseDate: '2027-01-08', area: '품사', status: 'tentative' },
+      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/15(금)', releaseDate: '2027-01-08', area: '품사', status: 'active' },
       { week: 2, file: 'data/hw-y27-oreum-grammar-w2.json', label: '2주차 · 문장 성분', date: '1/22(금)', releaseDate: '2027-01-15', area: '문장', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-oreum-grammar-w3.json', label: '3주차 · 형태소와 단어의 짜임새', date: '1/29(금)', releaseDate: '2027-01-22', area: '단어', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-oreum-grammar-w4.json', label: '4주차 · 문장의 짜임새', date: '2/5(금)', releaseDate: '2027-01-29', area: '문장', status: 'tentative' },
@@ -266,7 +266,7 @@ window.COURSE_LIST = [
     period: '2027 겨울 · 금 14:00',
     desc: '문법 개념은 고1부터 고3까지 동일하다. 8주 완성 과정.',
     weeks: [
-      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/15(금)', releaseDate: '2027-01-08', area: '품사', status: 'tentative' },
+      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/15(금)', releaseDate: '2027-01-08', area: '품사', status: 'active' },
       { week: 2, file: 'data/hw-y27-oreum-grammar-w2.json', label: '2주차 · 문장 성분', date: '1/22(금)', releaseDate: '2027-01-15', area: '문장', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-oreum-grammar-w3.json', label: '3주차 · 형태소와 단어의 짜임새', date: '1/29(금)', releaseDate: '2027-01-22', area: '단어', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-oreum-grammar-w4.json', label: '4주차 · 문장의 짜임새', date: '2/5(금)', releaseDate: '2027-01-29', area: '문장', status: 'tentative' },
@@ -286,7 +286,7 @@ window.COURSE_LIST = [
     period: '2027 겨울 · 토 10:00',
     desc: '문법 개념은 고1부터 고3까지 동일하다. 8주 완성 과정.',
     weeks: [
-      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/9(토)', releaseDate: '2027-01-02', area: '품사', status: 'tentative' },
+      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/9(토)', releaseDate: '2027-01-02', area: '품사', status: 'active' },
       { week: 2, file: 'data/hw-y27-oreum-grammar-w2.json', label: '2주차 · 문장 성분', date: '1/16(토)', releaseDate: '2027-01-09', area: '문장', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-oreum-grammar-w3.json', label: '3주차 · 형태소와 단어의 짜임새', date: '1/23(토)', releaseDate: '2027-01-16', area: '단어', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-oreum-grammar-w4.json', label: '4주차 · 문장의 짜임새', date: '1/30(토)', releaseDate: '2027-01-23', area: '문장', status: 'tentative' },
@@ -306,7 +306,7 @@ window.COURSE_LIST = [
     period: '2027 겨울 · 일 10:00',
     desc: '문법 개념은 고1부터 고3까지 동일하다. 8주 완성 과정.',
     weeks: [
-      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/10(일)', releaseDate: '2027-01-03', area: '품사', status: 'tentative' },
+      { week: 1, file: 'data/hw-y27-oreum-grammar-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/10(일)', releaseDate: '2027-01-03', area: '품사', status: 'active' },
       { week: 2, file: 'data/hw-y27-oreum-grammar-w2.json', label: '2주차 · 문장 성분', date: '1/17(일)', releaseDate: '2027-01-10', area: '문장', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-oreum-grammar-w3.json', label: '3주차 · 형태소와 단어의 짜임새', date: '1/24(일)', releaseDate: '2027-01-17', area: '단어', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-oreum-grammar-w4.json', label: '4주차 · 문장의 짜임새', date: '1/31(일)', releaseDate: '2027-01-24', area: '문장', status: 'tentative' },
