@@ -187,6 +187,7 @@ window.COURSE_LIST = [
     academy: 'hanti',
     name: 'MEXX 종합 화법과 언어(윈터스쿨)',
     grade: '예비 고2',
+    fixedGrade: '고2',   // 학년 선택 칸을 숨기고 고2로 기록
     period: '2027 윈터스쿨 · 월',
     desc: '윈터스쿨 화법과 언어 1월 과정 4주(1/4 개강).',
     weeks: [

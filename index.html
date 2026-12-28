@@ -369,7 +369,7 @@ body.landing .corner-logo{display:none}
 <div class="wrap" id="root" style="display:none"></div>
 
 <script src="config.js"></script>
-<script src="data/courses.js?v=20260805c"></script>
+<script src="data/courses.js?v=20261228a"></script>
 <script>
 // ─────────────────── Globals ───────────────────
 let SCRIPT_URL = null, DASH_PASSWORD = null, ALIM_URL = null;
@@ -716,6 +716,7 @@ function loadWeek(courseId, monthKey, week){
     // 학년 기본값 = 선택한 코스의 학년(예: 중3 코스 → '중3'). 예전에 중3 옵션이 없어 다른 학년을 고르던 문제 방지. (명단 매칭은 이름 기준이라 학년값은 표시용)
     var _c = COURSES.find(function(c){ return c.id===STATE.courseId; });
     if(_c && ['중3','고1','고2','고3','N수'].indexOf(_c.grade)>=0) STATE.student.grade = _c.grade;
+    if(_c && _c.fixedGrade) STATE.student.grade = _c.fixedGrade;   // 한 학년만 듣는 반: 학년 칸 없이 이 값으로 기록(2026-12-28 원장님)
     renderDiag();
   }).catch(err=>{
     document.getElementById('loading').style.display='none';
@@ -798,12 +799,16 @@ function stepEl(n,label){
 
 // ─── Step 1: 기본 정보 ───
 function renderStep1(){
+  const _course = COURSES.find(c=>c.id===STATE.courseId);
+  const fixedGrade = _course && _course.fixedGrade;
+  const nameRow = formRow('이름','text','name', STATE.student.name, '예: 홍길동');
+  const schoolRow = formRow('학교','text','school', STATE.student.school, '예: 산본고등학교');
   const form = el('div',{class:'section info-card'},
     el('h2',{class:'section-title'},'학생 정보'),
     el('p',{class:'section-desc'},'결과 리포트가 학원 시트에 누적됩니다. 정확히 입력해 주세요.'),
-    formRow('이름','text','name', STATE.student.name, '예: 홍길동'),
-    el('div',{class:'form-grid2'},
-      formRow('학교','text','school', STATE.student.school, '예: 산본고등학교'),
+    fixedGrade ? el('div',{class:'form-grid2'}, nameRow, schoolRow) : nameRow,
+    fixedGrade ? null : el('div',{class:'form-grid2'},
+      schoolRow,
       formRow('학년','select','grade', STATE.student.grade, null, ['중3','고1','고2','고3','N수'])
     )
   );
