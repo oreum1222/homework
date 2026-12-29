@@ -43,6 +43,12 @@
   function summary(t){
     return MARKS.slice(0,3).map(function(m){ return m+' '+t.rows[m].n+'문항 중 '+t.rows[m].wrong+'개 틀림'; }).join(' | ');
   }
-  var api = { MARKS:MARKS, NONE:NONE, encode:encode, decode:decode, tally:tally, summary:summary };
+  // 시트 '선택선지' 글('문학 33번[3]:①, …') → {순번: 문항 이름}
+  function names(s){
+    var out = {}, re = /([^,\[\]]+)\[(\d+)\]:/g, m;
+    while((m = re.exec(String(s||'')))) out[m[2]] = m[1].trim();
+    return out;
+  }
+  var api = { MARKS:MARKS, NONE:NONE, encode:encode, decode:decode, tally:tally, summary:summary, names:names };
   if(typeof module!=='undefined' && module.exports) module.exports = api; else root.CONF = api;
 })(typeof window!=='undefined' ? window : this);

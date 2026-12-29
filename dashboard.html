@@ -594,8 +594,8 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
 </div>
 
 <script src="config.js"></script>
-<script src="data/courses.js?v=20261229a"></script>
-<script src="js/conf.js?v=20261229"></script>
+<script src="data/courses.js?v=20261229b"></script>
+<script src="js/conf.js?v=20261229b"></script>
 <script src="js/cmt-compose.js?v=20261201"></script>
 <script src="js/cmt-card.js?v=20261201"></script>
 <script src="js/cmt-hwpx.js?v=20261201"></script>
@@ -810,7 +810,8 @@ function confOverview_(rows){
     const head='<tr><td style="color:var(--cream)">'+esc(val(r,'name','이름'))+'</td><td>'+esc(weekShort(val(r,'week','주차')))+'</td>';
     if(!conf){ none++; body+=head+'<td colspan="4" style="color:var(--text-muted)">표시 안 함</td></tr>'; return; }
     const t=CONF.tally(conf, wrongsOf(r)); M.forEach(m=>{ sum[m].n+=t.rows[m].n; sum[m].wrong+=t.rows[m].wrong; });
-    body+=head+M.map(m=>'<td>'+cell(t.rows[m])+'</td>').join('')+'<td>'+(t.sureWrong.length?esc(t.sureWrong.join(', ')):'–')+'</td></tr>';
+    const nm=CONF.names(val(r,'선택선지','선택선지'));   // 순번 → 교재 번호(예: 3 → 문학 33번)
+    body+=head+M.map(m=>'<td>'+cell(t.rows[m])+'</td>').join('')+'<td>'+(t.sureWrong.length?esc(t.sureWrong.map(k=>nm[k]||k).join(', ')):'–')+'</td></tr>';
   });
   return '<div class="section" id="confOverview"><div class="section-title">확신 표시와 채점 결과</div>'
     +'<p style="color:var(--text-muted);font-size:.85rem;margin-bottom:10px">칸의 숫자는 틀린 문항 / 표시한 문항입니다. 표시하지 않은 제출 '+none+'건은 합계에서 뺐습니다.</p>'

@@ -157,7 +157,7 @@ window.COURSE_LIST = [
     period: '2027 겨울 · 일 14:00',
     desc: '우리들의 첫 수능 국어(문학, 독서) 1월 4회 + 2월 4회. 2/7 설 연휴 휴강.',
     weeks: [
-      { week: 1, file: 'data/hw-y27-mexx-h2-suneung-w1.json', label: '1주차 · OT, 문학 출제 관점과 거시적으로 읽기', date: '1/10(일)', releaseDate: '2027-01-03', area: '수능 문학, 독서', status: 'tentative' },
+      { week: 1, file: 'data/hw-y27-h2-suneung-w1.json', label: '1주차 · OT, 문학 출제 관점과 거시적으로 읽기', date: '1/10(일)', releaseDate: '2027-01-03', area: '수능 문학, 독서', status: 'active' },
       { week: 2, file: 'data/hw-y27-mexx-h2-suneung-w2.json', label: '2주차 · 고전소설과 현대소설, 전개 방식과 정보 처리', date: '1/17(일)', releaseDate: '2027-01-10', area: '수능 문학, 독서', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-mexx-h2-suneung-w3.json', label: '3주차 · 문학의 〈보기〉, 메모와 도식화', date: '1/24(일)', releaseDate: '2027-01-17', area: '수능 문학, 독서', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-mexx-h2-suneung-w4.json', label: '4주차 · 고전시가와 현대시, 선지 유형 분석', date: '1/31(일)', releaseDate: '2027-01-24', area: '수능 문학, 독서', status: 'tentative' },
@@ -210,7 +210,7 @@ window.COURSE_LIST = [
     period: '2027 겨울 · 목 14:00',
     desc: '출제자의 시선으로, 감이 아닌 근거로. 8주 과정.',
     weeks: [
-      { week: 1, file: 'data/hw-y27-oreum-h2-suneung-w1.json', label: '1주차 · OT, 문학 출제 관점과 거시적으로 읽기', date: '1/14(목)', releaseDate: '2027-01-07', area: '수능 문학, 독서', status: 'tentative' },
+      { week: 1, file: 'data/hw-y27-h2-suneung-w1.json', label: '1주차 · OT, 문학 출제 관점과 거시적으로 읽기', date: '1/14(목)', releaseDate: '2027-01-07', area: '수능 문학, 독서', status: 'active' },
       { week: 2, file: 'data/hw-y27-oreum-h2-suneung-w2.json', label: '2주차 · 고전소설과 현대소설, 전개 방식과 정보 처리', date: '1/21(목)', releaseDate: '2027-01-14', area: '수능 문학, 독서', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-oreum-h2-suneung-w3.json', label: '3주차 · 문학의 〈보기〉, 메모와 도식화', date: '1/28(목)', releaseDate: '2027-01-21', area: '수능 문학, 독서', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-oreum-h2-suneung-w4.json', label: '4주차 · 고전시가와 현대시, 선지 유형 분석', date: '2/4(목)', releaseDate: '2027-01-28', area: '수능 문학, 독서', status: 'tentative' },

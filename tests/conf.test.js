@@ -30,3 +30,8 @@ test('고3 수능 정규반과 고2 수능반에만 켜져 있다', () => {
   const on = global.window.COURSE_LIST.filter(c => c.confidence).map(c => c.id).sort();
   assert.deepStrictEqual(on, ['y27-mexx-h2-suneung', 'y27-oreum-go3', 'y27-oreum-h2-suneung']);
 });
+
+test('선택선지 글에서 순번을 교재 번호로 바꾼다', () => {
+  assert.deepStrictEqual(C.names('문학 33번[3]:①, 문학 29번[10]:모름, 독서 27번[12]:①'), { 3:'문학 33번', 10:'문학 29번', 12:'독서 27번' });
+  assert.deepStrictEqual(C.names(''), {});
+});
