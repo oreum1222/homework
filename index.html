@@ -294,6 +294,15 @@ body.landing .corner-logo{display:none}
 .pick-panel{margin-top:6px}
 .pick-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border-line);border-radius:10px;margin:6px 0;background:rgba(246,246,244,.02)}
 .pick-row.need{border-color:#d98a8a}
+.conf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 12px}
+.conf-grid .pick-row{flex-wrap:nowrap}.conf-grid .pick-q{min-width:0;flex:1}.conf-grid .pick-opts{flex-wrap:nowrap}
+.conf-key{margin:0 0 16px;padding:0;list-style:none;color:var(--text-secondary);font-size:.92rem;line-height:1.8}
+.conf-key b{display:inline-block;min-width:26px;color:var(--cream)}
+.conf-ask{margin-bottom:16px}.conf-ask.need .pick-opt{border-color:#d98a8a}
+.conf-tbl{width:100%;border-collapse:collapse;margin:4px 0 14px;font-size:.95rem}
+.conf-tbl th,.conf-tbl td{padding:9px 8px;border-bottom:1px solid var(--border-line);text-align:center;color:var(--cream)}
+.conf-tbl th{color:var(--text-muted);font-weight:500;font-size:.82rem}
+.conf-note{margin:8px 0;color:var(--text-secondary);line-height:1.7}
 .pick-inline{grid-column:1/-1;margin:0;border-color:rgba(217,138,138,.45)}
 .pick-q{min-width:92px;font-weight:700;color:var(--cream);font-size:.92rem}
 .pick-q small{display:block;font-weight:400;color:var(--text-muted);font-size:.72rem}
@@ -369,7 +378,8 @@ body.landing .corner-logo{display:none}
 <div class="wrap" id="root" style="display:none"></div>
 
 <script src="config.js"></script>
-<script src="data/courses.js?v=20261228a"></script>
+<script src="data/courses.js?v=20261229a"></script>
+<script src="js/conf.js?v=20261229"></script>
 <script>
 // ─────────────────── Globals ───────────────────
 let SCRIPT_URL = null, DASH_PASSWORD = null, ALIM_URL = null;
@@ -712,7 +722,7 @@ function loadWeek(courseId, monthKey, week){
     STATE.data = d;
     STATE.week = monthKey ? weekUid : (d.week!=null ? d.week : week);
     STATE.step = 1; STATE.wrong = new Set(); STATE.checked = new Set(); STATE.notSolved = new Set(); STATE.solvedTotal = null; STATE.solvedBySec = {}; STATE.checkedSecs = new Set(); STATE.studyAns = {}; STATE.result = null;
-    STATE.autoSubmitted = false; STATE.teacherView = false; STATE.didHw = null; STATE.oathMethod = null; STATE.pick = {};
+    STATE.autoSubmitted = false; STATE.teacherView = false; STATE.didHw = null; STATE.oathMethod = null; STATE.pick = {}; STATE.conf = {}; STATE.confMade = null;
     // 학년 기본값 = 선택한 코스의 학년(예: 중3 코스 → '중3'). 예전에 중3 옵션이 없어 다른 학년을 고르던 문제 방지. (명단 매칭은 이름 기준이라 학년값은 표시용)
     var _c = COURSES.find(function(c){ return c.id===STATE.courseId; });
     // 학년이 섞인 반은 비워 둔다. 앞서 다른 반에서 자동으로 채운 학년도 지운다(직접 고른 학년은 유지).
@@ -1059,6 +1069,7 @@ function renderStep2(){
       el('p',{class:'section-desc', html:'이 과제는 <strong>몇 문항 풀었는지만</strong> 확인합니다. 틀린 문항(오답) 입력은 <strong>모고 진단 시스템</strong>에서 진행해 주세요.'})
     ));
   } else {
+    if(wantsConf_()) root.appendChild(confSection_(secs));
     root.appendChild(el('div',{class:'section'},
       el('h2',{class:'section-title'},'오답 마킹'),
       el('p',{class:'section-desc', html:'푼 문항 중 <strong>틀린 문항</strong>을 <strong>번호 순서대로</strong> 찾아 모두 클릭해 주세요. 다시 클릭하면 해제됩니다. 각 칸 오른쪽의 작은 글씨는 그 문항의 <strong>유형</strong>입니다.'})
@@ -1079,6 +1090,7 @@ function renderStep2(){
         try{ inp.focus(); }catch(e){}
         return;
       }
+      if(wantsConf_() && !confReady_()) return;
       if(wantsPick_()){ const miss=Array.from(STATE.wrong).filter(k=>!(STATE.pick||{})[k]); if(miss.length){
         const rows=miss.map(k=>document.querySelector('.pick-inline[data-no="'+k+'"]')).filter(Boolean);
         rows.forEach(r=>r.classList.add('need'));
@@ -1087,6 +1099,71 @@ function renderStep2(){
       STATE.step=(STATE.data.checklist?'imagine':3); renderDiag();
     }}, STATE.data.checklist?'다음 → 일일학습 체크':'다음 단계 →')
   ));
+}
+// ─── 확신 표시(○ △ ×): 채점 전에 표시표에 적은 것을 옮겨 적는다. confidence:true인 반만(js/conf.js) ───
+function wantsConf_(){ const c=COURSES.find(x=>x.id===STATE.courseId); return !!(c && c.confidence && STATE.data && !STATE.data.solvedCountOnly && !isYaksul() && allQuestions().length); }
+function confSection_(secs){
+  STATE.conf=STATE.conf||{};
+  const box=el('div',{class:'section', id:'confBox'},
+    el('h2',{class:'section-title'},'확신 표시 옮겨 적기'),
+    el('p',{class:'section-desc'},'채점하기 전에 표시표에 적은 ○ △ ×를 그대로 옮겨 주세요. 채점한 뒤에 고치지 않습니다.'),
+    el('ul',{class:'conf-key'},
+      el('li',{}, el('b',{},'○'),'정답의 근거를 설명할 수 있음'),
+      el('li',{}, el('b',{},'△'),'답은 골랐지만 다른 선지와 헷갈림'),
+      el('li',{}, el('b',{},'×'),'모르고 찍음')));
+  const body=el('div',{});
+  const ask=el('div',{class:'pick-opts conf-ask'});
+  const opts=[[true,'채점 전에 표시했어요'],[false,'표시하지 않았어요']];
+  opts.forEach(([v,t])=>ask.appendChild(el('button',{type:'button', class:'pick-opt'+(STATE.confMade===v?' on':''), onclick:(ev)=>{
+    STATE.confMade=v; ask.classList.remove('need');
+    ask.querySelectorAll('.pick-opt').forEach(b=>b.classList.toggle('on', b===ev.currentTarget));
+    body.style.display=v?'':'none';
+  }}, t)));
+  box.appendChild(ask);
+  body.style.display = STATE.confMade===true ? '' : 'none';
+  const paint=(row,k)=>row.querySelectorAll('.pick-opt').forEach(b=>b.classList.toggle('on', b.textContent===STATE.conf[k]));
+  body.appendChild(el('button',{type:'button', class:'btn btn-ghost', style:'margin-bottom:12px', onclick:()=>{
+    allQuestions().forEach(q=>{ const k=String(q.no); if(!STATE.conf[k]) STATE.conf[k]='○'; });
+    body.querySelectorAll('.conf-row').forEach(r=>{ r.classList.remove('need'); paint(r, r.getAttribute('data-no')); });
+  }}, '남은 칸을 모두 ○로 채우기'));
+  secs.forEach(sec=>{
+    if(!(sec.questions||[]).length) return;
+    body.appendChild(el('div',{class:'area-title'}, sec.title||'문항'));
+    const grid=el('div',{class:'conf-grid'});
+    sec.questions.forEach(q=>{
+      const k=String(q.no), row=el('div',{class:'pick-row conf-row', 'data-no':k});
+      row.appendChild(el('div',{class:'pick-q'}, q.label||(q.no+'번')));
+      const os=el('div',{class:'pick-opts'});
+      CONF.MARKS.forEach(m=>os.appendChild(el('button',{type:'button', class:'pick-opt', onclick:()=>{ STATE.conf[k]=m; row.classList.remove('need'); paint(row,k); }}, m)));
+      row.appendChild(os); paint(row,k); grid.appendChild(row);
+    });
+    body.appendChild(grid);
+  });
+  box.appendChild(body);
+  return box;
+}
+function confReady_(){   // 안 고른 칸이 있으면 그 자리로 옮기고 멈춤
+  const go=n=>{ n.classList.add('need'); n.scrollIntoView({behavior:'smooth',block:'center'}); };
+  if(STATE.confMade==null){ go(document.querySelector('#confBox .conf-ask')); return false; }
+  if(!STATE.confMade) return true;
+  const miss=Array.from(document.querySelectorAll('#confBox .conf-row')).filter(r=>!STATE.conf[r.getAttribute('data-no')]);
+  miss.forEach(r=>r.classList.add('need'));
+  if(miss.length){ go(miss[0]); return false; }
+  return true;
+}
+function confTally_(){ return (wantsConf_() && STATE.confMade) ? CONF.tally(STATE.conf, Array.from(STATE.wrong)) : null; }
+function confResultBlock_(){
+  const t=confTally_(); if(!t) return null;
+  const name={}; allQuestions().forEach(q=>{ name[String(q.no)]=q.label||(q.no+'번'); });
+  const list=a=>a.map(k=>name[k]||(k+'번')).join(', ');
+  const b=el('div',{class:'diag-section'}, el('div',{class:'diag-section-title'},'확신 표시와 채점 결과'));
+  const tb=el('tbody',{});
+  CONF.MARKS.slice(0,3).forEach(m=>{ const r=t.rows[m]; tb.appendChild(el('tr',{}, el('td',{},m), el('td',{},r.n+'문항'), el('td',{},(r.n-r.wrong)+'문항'), el('td',{},r.wrong+'문항'))); });
+  b.appendChild(el('table',{class:'conf-tbl'}, el('thead',{}, el('tr',{}, el('th',{},'표시'), el('th',{},'표시한 문항'), el('th',{},'맞음'), el('th',{},'틀림'))), tb));
+  if(t.sureWrong.length) b.appendChild(el('p',{class:'conf-note'}, '○로 표시했는데 틀린 문항: '+list(t.sureWrong)+'. 이 문항부터 다시 풀고, 처음에 근거로 삼은 부분이 맞는지 확인하세요.'));
+  if(t.unsureRight.length) b.appendChild(el('p',{class:'conf-note'}, '△나 ×로 표시했는데 맞은 문항: '+list(t.unsureRight)+'. 맞았어도 해설에서 정답의 근거를 찾아 읽으세요.'));
+  if(t.skipped.length) b.appendChild(el('p',{class:'conf-note'}, '풀지 않은 문항: '+list(t.skipped)+'.'));
+  return b;
 }
 function inlinePickRow_(q){
   STATE.pick=STATE.pick||{};
@@ -1516,6 +1593,9 @@ function renderStep4(){
     ));
   }
 
+  const confBlock = noItems ? null : confResultBlock_();
+  if(confBlock) root.appendChild(confBlock);
+
   // 전체 순위 (같은 과제 제출자 중 정답률 기준 · 제출 누적될수록 분모 증가)
   if(!noItems && !STATE.teacherView){
     root.appendChild(el('div',{class:'rank-line', id:'rankLine'}, '전체 순위 집계 중…'));
@@ -1739,6 +1819,11 @@ function submitResult(isManual){
     이매진완수율: r.checklist ? (r.checklist.rate+'%') : '',
     체크리스트: r.checklist ? ('완료 '+r.checklist.done+'/'+r.checklist.total+(r.checklist.undoneItems.length?(' · 미완: '+r.checklist.undoneItems.join(', ')):'')) : ''
   };
+  if(wantsConf_() && STATE.confMade!=null){   // 켜진 반만 칸을 보낸다
+    const t=confTally_();
+    data['확신표시'] = t ? CONF.encode(STATE.conf) : CONF.NONE;
+    data['확신요약'] = t ? CONF.summary(t) : '';
+  }
   STATE.autoSubmitted = true;
 
   if(btn){ btn.disabled=true; btn.textContent = isManual?'전송 중...':'저장 중...'; }
@@ -1979,6 +2064,7 @@ function teacherReplay(courseId, params){
     // pick=no:④,no:② 또는 시트 '선택선지' 값(23번[2]:④, ...) 그대로
     STATE.pick = {};
     (params.get('pick')||'').split(',').forEach(s=>{ const m=/(?:\[(\d+)\]|^\s*(\d+))\s*:\s*(\S+)/.exec(s); if(m) STATE.pick[m[1]||m[2]]=m[3]; });
+    STATE.conf = CONF.decode(params.get('conf')) || {}; STATE.confMade = Object.keys(STATE.conf).length ? true : null;   // conf= 시트 '확신표시' 값
     STATE.result = computeResult();
     STATE.step=4; STATE.teacherView=true; STATE.autoSubmitted=true;
     renderDiag();

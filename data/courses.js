@@ -12,6 +12,8 @@
  *
  * status: 'active'(진행중) | 'tentative'(예정/준비중) | 'closed'(마감)
  *
+ * confidence: true면 오답 마킹 앞에서 문항별 확신 표시(○ △ ×)를 받습니다(js/conf.js).
+ *
  * roster: (선택) 수강생 이름 배열. 넣어두면 대시보드 '학생별 리포트'에서
  *         주차를 선택했을 때 '미제출자'를 자동으로 골라 독려 코멘트를 띄워줍니다.
  *         학생이 입력하는 이름과 정확히 일치해야 합니다.
@@ -147,6 +149,7 @@ window.COURSE_LIST = [
   // ═══ 2027 겨울 (2026-12-14 원장님 확정, 강의계획서 기준. 주차 JSON이 생기면 status를 active로) ═══
   {
     id: 'y27-mexx-h2-suneung',
+    confidence: true,   // 확신 표시(○ △ ×) 받는 반(js/conf.js)
     year: 2027,
     academy: 'hanti',
     name: 'MEXX 고2 수능반',
@@ -199,6 +202,7 @@ window.COURSE_LIST = [
   },
   {
     id: 'y27-oreum-h2-suneung',
+    confidence: true,   // 확신 표시(○ △ ×) 받는 반(js/conf.js)
     year: 2027,
     academy: 'oreum',
     name: '예비 고2 수능반',
@@ -619,6 +623,7 @@ window.COURSE_LIST = [
   },
   {
     id: 'y27-oreum-go3',
+    confidence: true,   // 확신 표시(○ △ ×) 받는 반(js/conf.js)
     year: 2027,
     academy: 'oreum',
     name: '고3 정규반',

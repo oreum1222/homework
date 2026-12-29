@@ -594,7 +594,8 @@ tr:hover td{background:var(--bg-card-hover);color:var(--cream)}
 </div>
 
 <script src="config.js"></script>
-<script src="data/courses.js?v=20260805c"></script>
+<script src="data/courses.js?v=20261229a"></script>
+<script src="js/conf.js?v=20261229"></script>
 <script src="js/cmt-compose.js?v=20261201"></script>
 <script src="js/cmt-card.js?v=20261201"></script>
 <script src="js/cmt-hwpx.js?v=20261201"></script>
@@ -796,6 +797,26 @@ function weekSubmitOverview(courseFilter){
     +'<summary style="cursor:pointer;color:#9fd0ad;font-size:.9rem;font-weight:500;user-select:none">주차별 제출 현황 펼치기 <span style="color:var(--text-muted);font-weight:400;font-size:.78rem">(반 전체 대비 제출 비율 · 행에 마우스=미제출자)</span></summary>'
     +'<div style="margin-top:8px">'+blocks+'</div></details>';
 }
+// 확신 표시(○ △ ×) 모아 보기: 표시를 받는 반(confidence:true)의 제출이 있을 때만. 표시마다 '틀린 수/문항 수'
+function confOverview_(rows){
+  const on=new Set((COURSES||[]).filter(c=>c.confidence).map(c=>c.id));
+  const list=rows.filter(r=>on.has(val(r,'courseId','수업ID')) && val(r,'확신표시','확신표시'));
+  if(!list.length) return '';
+  const M=CONF.MARKS.slice(0,3), sum={}; M.forEach(m=>sum[m]={n:0,wrong:0});
+  const cell=x=>x.n?x.wrong+' / '+x.n+' <span style="color:var(--text-muted)">('+Math.round(x.wrong/x.n*100)+'%)</span>':'–';
+  let none=0, body='';
+  list.slice().sort((a,b)=>val(a,'name','이름').localeCompare(val(b,'name','이름'),'ko')||(Number(val(a,'week','주차'))-Number(val(b,'week','주차')))).forEach(r=>{
+    const conf=CONF.decode(val(r,'확신표시','확신표시'));
+    const head='<tr><td style="color:var(--cream)">'+esc(val(r,'name','이름'))+'</td><td>'+esc(weekShort(val(r,'week','주차')))+'</td>';
+    if(!conf){ none++; body+=head+'<td colspan="4" style="color:var(--text-muted)">표시 안 함</td></tr>'; return; }
+    const t=CONF.tally(conf, wrongsOf(r)); M.forEach(m=>{ sum[m].n+=t.rows[m].n; sum[m].wrong+=t.rows[m].wrong; });
+    body+=head+M.map(m=>'<td>'+cell(t.rows[m])+'</td>').join('')+'<td>'+(t.sureWrong.length?esc(t.sureWrong.join(', ')):'–')+'</td></tr>';
+  });
+  return '<div class="section" id="confOverview"><div class="section-title">확신 표시와 채점 결과</div>'
+    +'<p style="color:var(--text-muted);font-size:.85rem;margin-bottom:10px">칸의 숫자는 틀린 문항 / 표시한 문항입니다. 표시하지 않은 제출 '+none+'건은 합계에서 뺐습니다.</p>'
+    +'<div style="overflow-x:auto"><table><thead><tr><th>이름</th><th>주차</th><th>○</th><th>△</th><th>×</th><th>○인데 틀린 번호</th></tr></thead><tbody>'
+    +'<tr><td style="color:var(--gold)">합계</td><td></td>'+M.map(m=>'<td>'+cell(sum[m])+'</td>').join('')+'<td></td></tr>'+body+'</tbody></table></div></div>';
+}
 function renderStatsAndTable(){
   const course=document.getElementById('courseSelect').value;
   const week=document.getElementById('weekSelect').value;
@@ -823,6 +844,7 @@ function renderStatsAndTable(){
       <div class="stat-card"><div class="stat-label">학생 수</div><div class="stat-num">${new Set(rows.map(r=>val(r,'name','이름'))).size}</div></div>
       <div class="stat-card"><div class="stat-label">수업 수</div><div class="stat-num">${new Set(rows.map(r=>val(r,'courseId','수업ID'))).size}</div></div>
     </div>${weekSubmitOverview(course)}</div>`;
+  document.getElementById('statsBox').insertAdjacentHTML('beforeend', confOverview_(rows));
   ensureReportData();   // 명단(roster) 1회 로드 → 도착 시 분모 보정
 
   const tableBox=document.getElementById('tableBox');
