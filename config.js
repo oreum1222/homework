@@ -14,7 +14,7 @@ window.OREUM_HW_CONFIG = {
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwQ30abPMwhN8OPS9FfaSIPwd3FtH6VLljuELWifzBwY_gr20Vh4kursrj8VNY_kgb9EA/exec",
 
   // 알림장: [오름] 강좌 제출을 시트와 함께 여기로도 보냄. 비우면 보내지 않음
-  ALIM_URL: "https://oreum-alim.vercel.app/api/homework-check",
+  ALIM_URL: "https://oreum-alimjang.vercel.app/api/homework-check",
 
   // 강사 대시보드 비밀번호 — 본인만 알기 (필요 시 수정)
 
