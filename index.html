@@ -371,6 +371,7 @@ body.landing .corner-logo{display:none}
 .title-accent{color:inherit;font-family:inherit}
 </style>
 <link rel="stylesheet" href="assets/winter-navy.css?v=20261214">
+<link rel="stylesheet" href="assets/student-clean.css?v=20270101">
 </head>
 <body>
 <div class="loading" id="loading"><div class="loading-mark">오름 국어</div></div>
@@ -378,7 +379,7 @@ body.landing .corner-logo{display:none}
 <div class="wrap" id="root" style="display:none"></div>
 
 <script src="config.js"></script>
-<script src="data/courses.js?v=20261229b"></script>
+<script src="data/courses.js?v=20270101"></script>
 <script src="js/conf.js?v=20261229b"></script>
 <script>
 // ─────────────────── Globals ───────────────────
@@ -1644,7 +1645,9 @@ function renderStep4(){
   if(ts){
     const tb = el('div',{class:'diag-section'}, el('div',{class:'diag-section-title'},'고른 답으로 본 함정 진단'));
     if(!ts.hasCatalog){
-      tb.appendChild(el('p',{class:'empty-msg'},'이번 주차는 선지별 함정 분석을 준비하고 있어요. 고른 답은 기록되었고, 분석이 준비되면 이 기록으로 다시 진단합니다.'));
+      tb.appendChild(el('p',{class:'empty-msg'},(STATE.data.sections||[]).some(s=>(s.questions||[]).some(q=>q.odapByOpt))
+        ? '고른 선지를 문항마다 살펴본 내용은 아래 ‘틀린 문항 분석’에 있습니다.'
+        : '이번 주차는 선지별 함정 분석을 준비하고 있어요. 고른 답은 기록되었고, 분석이 준비되면 이 기록으로 다시 진단합니다.'));
     } else if(!ts.list.length){
       tb.appendChild(el('p',{class:'empty-msg'},'선지별로 분석할 수 있는 답이 없었어요.'));
     } else {

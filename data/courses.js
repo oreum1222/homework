@@ -629,8 +629,10 @@ window.COURSE_LIST = [
     name: '고3 정규반',
     grade: '고3',
     period: '2027',
-    desc: '2027 고3 정규반. 진도가 정해지면 주차를 넣는다.',
-    weeks: []
+    desc: '매주 평가원 기출 1회분과 교재 예습',
+    weeks: [
+      { week: 1, file: 'data/hw-y27-oreum-go3-w1.json', label: '1주차 · 17년 6월 모평, 고전소설과 현대소설', date: '1/8(금), 1/9(토)', releaseDate: '2027-01-01', area: '수능 국어 전 영역', status: 'active' }
+    ]
   },
 
   // ┌─ 새 수업 추가 예시 (주석 해제해서 사용) ─────────────────────────

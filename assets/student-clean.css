@@ -1,0 +1,108 @@
+/* 학생 화면과 결과지 정리(2027-01-01 원장님: 금색 빼기, 단정하게). winter-navy.css 다음에 불러 온다. 색은 남색과 회색만 쓴다. */
+@media screen{
+  .corner-logo{position:absolute; opacity:.75; filter:none}
+  .exam-tag,.area-title,.diag-section-title,.step-num,.tq-num,.score-label,.q-detail-area,.card-num,.result-meta,.strength-name .code,.pattern-name .code{letter-spacing:0 !important}
+  .diag-header{margin-bottom:28px; padding-bottom:24px}
+  .diag-sub,.section-desc,.comp-desc,.conf-note,.pattern-diag,.pattern-action,.strength-diag,.trap-lead,.trap-note,.mp-line,
+  .q-detail-core,.q-detail-weak,.q-detail-haesul,.q-detail-rem{text-align:justify; word-break:normal; overflow-wrap:break-word}
+  .comp-desc{color:#58606C}
+  /* 제목은 낱말 가운데서 끊지 않고, 글은 끝줄에 한 글자만 남기지 않는다 */
+  .diag-title,.exam-title,.area-title,.q-detail-balmun,.strength-name,.pattern-name,.comp-card .chk-item{word-break:keep-all; overflow-wrap:break-word; text-wrap:pretty}
+  .diag-sub,.section-desc,.comp-desc,.empty-msg,.conf-note,.pattern-diag,.pattern-action,.strength-diag,.trap-lead,.trap-note,.mp-line,
+  .q-detail-core,.q-detail-weak,.q-detail-haesul,.q-detail-rem{text-wrap:pretty}
+  .diag-sub{text-align:left; word-break:keep-all}
+
+  /* 단계 표시: 상자 대신 선 */
+  .step-bar{gap:8px; margin-bottom:32px; flex-wrap:nowrap}
+  .step,.step.active,.step.done{background:none; border:0; border-top:3px solid #D6DEEA; border-radius:0; padding:10px 0 0; min-width:0; color:#7A828E}
+  .step.done{border-top-color:#8FA3BD}
+  .step.active{border-top-color:#18263D; color:#18263D}
+  .step-num{color:inherit; font-size:.72rem; margin-bottom:0}
+  .step-label{font-size:.84rem}
+  .step.active .step-label{font-weight:700}
+
+  /* 세트 고르기 */
+  .comp-title{color:#18263D; font-size:1.12rem}
+  .comp-unit,.comp-total{color:#58606C; font-size:.86rem}
+  .comp-rate{color:#18263D}
+  .comp-card .chk-item{border:0 !important; border-top:1px solid #E3E9F1 !important; border-radius:0 !important; margin:0 !important; padding:13px 2px !important; background:none !important; color:#7A828E}
+  .comp-card .chk-item.on{color:#1E222C}
+
+  /* 문항 고르기 */
+  .area-title{color:#18263D; font-size:1rem; font-weight:700; line-height:1.5; gap:4px 8px}
+  .area-title .sub{margin-left:0; font-weight:400}
+  .pick-opt{background:#FFFFFF; border-color:#D6DEEA; color:#1E222C}
+  .pick-opt.on{background:#18263D; border-color:#18263D; color:#FFFFFF}
+  .conf-grid .pick-row{background:none; border:0; border-bottom:1px solid #E3E9F1; border-radius:0; margin:0; padding:10px 2px}
+  .conf-grid .pick-q,.pick-q{font-weight:600}
+  .conf-grid{margin-bottom:28px}
+  .pick-inline{background:#F4F7FB; border:0; padding:12px 14px}
+  .pick-row.need{box-shadow:0 0 0 1.5px #C0443F}
+  .q-item{border-radius:7px}
+  .q-item.wrong .q-wr,.q-item.wrong .q-cc{color:#58606C; opacity:1}
+
+  /* 결과지 */
+  .result-hero{background:none; border:0; padding:8px 0 4px; margin-bottom:0; text-align:left}
+  .result-name{font-size:1.7rem}
+  .score-block{gap:0; margin:20px 0 24px; background:#FFFFFF; border:1px solid #D6DEEA; border-radius:12px; padding:8px 0}
+  .score-card{background:none; border:0; padding:18px 12px; border-radius:0}
+  .score-label{font-size:.82rem; color:#58606C; margin-bottom:8px}
+  .score-num{color:#18263D; font-size:2.1rem}
+  .score-num-sub{font-size:.8rem; color:#7A828E}
+  .diag-section,.section{border-color:#D6DEEA; border-radius:12px}
+  .diag-section-title{color:#18263D; font-size:1.15rem; font-weight:700; margin-bottom:8px; padding-bottom:12px; border-bottom:1.5px solid #18263D}
+  .strength-name .code,.pattern-name .code{display:none}
+  .strength{background:none !important; border:0 !important; border-bottom:1px solid #E3E9F1 !important; border-radius:0 !important; padding:16px 0; margin:0}
+  .strength:last-child{border-bottom:0 !important}
+  .strength-name .area{display:none}
+  .strength-name,.pattern-name{font-weight:700; margin-bottom:6px}
+  .pattern-name .hits{margin-left:6px; font-size:.84rem}
+  .pattern-action::before{letter-spacing:0; font-size:.8rem; font-weight:700; color:#18263D}
+  .empty-msg{font-style:normal; text-align:left; padding:16px 0; color:#58606C}
+  .conf-tbl th{background:none !important; border-bottom-color:#AEBBCB}
+  .trap-note{border-top:1px solid #E3E9F1; padding-top:10px}
+
+  /* 틀린 문항 하나하나 */
+  .q-detail{padding:30px 0}
+  .q-detail + .q-detail{border-top:1px solid #AEBBCB}
+  .q-detail{border-bottom:0}
+  .q-detail-head{gap:6px 10px; align-items:center; margin-bottom:12px}
+  .q-detail-num{color:#18263D; font-weight:700; font-size:1.2rem}
+  .q-detail-area{font-size:.86rem; color:#58606C; flex:1 1 auto}
+  .q-detail-source{order:5; flex-basis:100%; font-size:.82rem; color:#7A828E}
+  .q-detail-answer,.q-detail-pick{order:6; border-radius:6px; padding:4px 11px; font-size:.84rem; letter-spacing:0; line-height:1.5; border:1px solid #18263D}
+  .q-detail-answer{background:#18263D; color:#FFFFFF}
+  .q-detail-pick{background:#FFFFFF; color:#18263D}
+  .q-detail-three{order:7; border:0; padding:0; font-size:.82rem; color:#58606C; margin-left:4px}
+  .q-detail-wr{order:8; margin-left:4px; font-size:.82rem; color:#58606C}
+  .q-detail-balmun{color:#1E222C; font-size:.96rem; font-weight:600; margin-bottom:14px}
+  .q-detail-mypick{background:#EDF2F8; border:0; border-radius:8px; padding:15px 17px; margin-bottom:18px}
+  .q-detail-mypick .mp-line{color:#1E222C; font-size:.92rem; line-height:1.8}
+  .mp-head{color:#18263D !important}
+  .mp-trap{background:#18263D; color:#FFFFFF; border-radius:6px}
+  .pattern.trap.top{box-shadow:none}
+  .q-detail-core{color:#58606C; font-weight:400; font-size:.92rem; line-height:1.8}
+  .q-detail-weak,.q-detail-haesul,.q-detail-rem{color:#333A46; font-size:.92rem; line-height:1.85}
+  /* 설명마다 제목을 달아 무엇을 말하는지 바로 알게 한다 */
+  .q-detail-mypick::before,.q-detail-core::before,.q-detail-weak::before{display:block; font-size:.88rem; font-weight:700; color:#18263D; margin-bottom:4px}
+  .q-detail-mypick::before{content:"내가 고른 답"}
+  .q-detail-core::before{content:"이 문항이 묻는 것"}
+  .q-detail-weak::before{content:"틀리기 쉬운 까닭"}
+  .q-detail-weak + .q-detail-weak::before{display:none}
+  .q-detail-core,.q-detail-weak{margin:18px 0 0}
+  .q-detail-weak + .q-detail-weak{margin-top:8px}
+  .q-detail-haesul,.q-detail-rem{background:none !important; border:0; padding:0; margin:18px 0 0}
+  .q-detail-haesul::before,.q-detail-rem::before{letter-spacing:0; font-size:.88rem; font-weight:700; color:#18263D; margin-bottom:4px}
+}
+@media screen and (max-width:640px){
+  .section,.diag-section{padding:24px 20px}
+  .comp-card,.section{margin-bottom:16px}
+  .score-block{grid-template-columns:1fr 1fr}
+}
+/* 인쇄한 결과지에서도 금색을 쓰지 않는다 */
+@media print{
+  .q-detail-pick,.mp-trap{background:#fff !important; color:#000 !important; border:1px solid #888}
+  .q-detail-mypick{background:#fff !important; border:1px solid #888 !important}
+  .mp-head{color:#000 !important}
+  .pattern.trap.top{box-shadow:none}
+}
