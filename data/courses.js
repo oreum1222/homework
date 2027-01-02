@@ -10,6 +10,7 @@
  *    → 화면 흐름: 반 선택 → 월 선택 → 주차 선택 → 진단
  *    → 각 주차 JSON의 weekMeta에 month:'9월' 을 넣으면 대시보드에 월이 함께 기록됩니다.
  *
+ * plan: 수강생 사이트(hanti)에 보이는 요일별 분량 [[요일, 이름, 범위], ...]. 없으면 보이지 않는다.
  * status: 'active'(진행중) | 'tentative'(예정/준비중) | 'closed'(마감)
  *
  * confidence: true면 오답 마킹 앞에서 문항별 확신 표시(○ △ ×)를 받습니다(js/conf.js).
@@ -157,7 +158,7 @@ window.COURSE_LIST = [
     period: '2027 겨울 · 일 14:00',
     desc: '우리들의 첫 수능 국어(문학, 독서) 1월 4회 + 2월 4회. 2/7 설 연휴 휴강.',
     weeks: [
-      { week: 1, file: 'data/hw-y27-h2-suneung-w1.json', label: '1주차 · OT, 문학 출제 관점과 거시적으로 읽기', date: '1/10(일)', releaseDate: '2027-01-03', area: '수능 문학, 독서', status: 'active' },
+      { week: 1, file: 'data/hw-y27-h2-suneung-w1.json', label: '1주차 · OT, 문학 출제 관점과 거시적으로 읽기', date: '1/10(일)', releaseDate: '2027-01-03', area: '수능 문학, 독서', plan: [['월', '현대시', '교재 6~7쪽, 워크북 7~14쪽 (11문항)'], ['화', '현대소설', '교재 14~15쪽, 워크북 16~23쪽 (11문항)'], ['수', '현대소설', '교재 22~23쪽, 워크북 24~31쪽 (12문항)'], ['목', '독서', '교재 28~29쪽, 워크북 33~41쪽 (17문항)'], ['금', '독서', '워크북 42~49쪽 (12문항)'], ['토', '독서', '워크북 50~57쪽 (12문항)']], status: 'active' },
       { week: 2, file: 'data/hw-y27-mexx-h2-suneung-w2.json', label: '2주차 · 고전소설과 현대소설, 전개 방식과 정보 처리', date: '1/17(일)', releaseDate: '2027-01-10', area: '수능 문학, 독서', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-mexx-h2-suneung-w3.json', label: '3주차 · 문학의 〈보기〉, 메모와 도식화', date: '1/24(일)', releaseDate: '2027-01-17', area: '수능 문학, 독서', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-mexx-h2-suneung-w4.json', label: '4주차 · 고전시가와 현대시, 선지 유형 분석', date: '1/31(일)', releaseDate: '2027-01-24', area: '수능 문학, 독서', status: 'tentative' },
@@ -177,7 +178,7 @@ window.COURSE_LIST = [
     period: '2027 겨울 · 일 10:00',
     desc: '현대문법 가뿐하게, 경쾌하게! 6회 과정. 2/7 설 연휴 휴강.',
     weeks: [
-      { week: 1, file: 'data/hw-y27-mexx-hwaeon-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/10(일)', releaseDate: '2027-01-03', area: '품사', status: 'active' },
+      { week: 1, file: 'data/hw-y27-mexx-hwaeon-w1.json', label: '1주차 · OT, 국어의 품사', date: '1/10(일)', releaseDate: '2027-01-03', area: '품사', plan: [['월', '고1 기출', '1~25번'], ['화', '고2 기출', '26~51번'], ['수', '고3 기출 ①', '52~75번'], ['목', '고3 기출 ②', '76~101번'], ['금', '고3, 수능 기출', '102~125번, 정리하기 1~6번'], ['토', '채점과 입력', '틀린 문항 다시 보기']], status: 'active' },
       { week: 2, file: 'data/hw-y27-mexx-hwaeon-w2.json', label: '2주차 · 문장 성분과 문장의 짜임새', date: '1/17(일)', releaseDate: '2027-01-10', area: '문장', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-mexx-hwaeon-w3.json', label: '3주차 · 형태소와 단어의 짜임새', date: '1/24(일)', releaseDate: '2027-01-17', area: '단어', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-mexx-hwaeon-w4.json', label: '4주차 · 문법 요소(높임, 시간, 피동, 사동, 부정, 인용)', date: '1/31(일)', releaseDate: '2027-01-24', area: '문법 요소', status: 'tentative' },
@@ -196,7 +197,7 @@ window.COURSE_LIST = [
     period: '2027 윈터스쿨 · 월',
     desc: '윈터스쿨 화법과 언어 1월 과정 4주(1/4 개강).',
     weeks: [
-      { week: 1, file: 'data/hw-y27-mexx-winter-hwaeon-w1.json', label: '1주차 · 현대문법 OT, 국어의 품사', date: '1/11(월)', releaseDate: '2027-01-04', area: '품사', status: 'active' },
+      { week: 1, file: 'data/hw-y27-mexx-winter-hwaeon-w1.json', label: '1주차 · 현대문법 OT, 국어의 품사', date: '1/11(월)', releaseDate: '2027-01-04', area: '품사', plan: [['화', '고1 기출', '1~25번'], ['수', '고2 기출', '26~51번'], ['목', '고3 기출 ①', '52~75번'], ['금', '고3 기출 ②', '76~101번'], ['토', '고3, 수능 기출', '102~125번, 정리하기 1~6번'], ['일', '채점과 입력', '틀린 문항 다시 보기']], status: 'active' },
       { week: 2, file: 'data/hw-y27-mexx-winter-hwaeon-w2.json', label: '2주차 · 형태소와 단어, 단어의 짜임새', date: '1/18(월)', releaseDate: '2027-01-11', area: '단어', status: 'tentative' },
       { week: 3, file: 'data/hw-y27-mexx-winter-hwaeon-w3.json', label: '3주차 · 음운의 정의와 체계, 음운 변동 ①', date: '1/25(월)', releaseDate: '2027-01-18', area: '음운', status: 'tentative' },
       { week: 4, file: 'data/hw-y27-mexx-winter-hwaeon-w4.json', label: '4주차 · 음운 변동 ②', date: '다음 과정 첫 수업', releaseDate: '2027-01-25', area: '음운', status: 'tentative' }
