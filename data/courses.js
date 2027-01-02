@@ -566,6 +566,26 @@ window.COURSE_LIST = [
       { week: 8, file: 'data/hw-y27-oreum-litterm-w8.json', label: '8주차 · 문학의 실전 해석 방법', date: '다음 과정 첫 수업', releaseDate: '2027-02-28', area: '실전', status: 'active' }
     ]
   },
+  {
+    id: 'y27-oreum-litterm-sun-jiyeon',
+    year: 2027,
+    academy: 'oreum',
+    name: '문학개념어 예비 고1 전용반 (일 지연T)',
+    group: '문학개념어',   // 숙제가 같은 반끼리 학생 화면에서 한 카드로 묶음
+    grade: '예비 고1',
+    period: '2027 겨울 · 일 18:00',
+    desc: '문학에도 개념이 있다. 8주 완성. 교재 기출 276문항을 8주 숙제로 모두 풉니다.',
+    weeks: [
+      { week: 1, file: 'data/hw-y27-oreum-litterm-w1.json', label: '1주차 · OT, 시 ① 처음 보는 시를 해석하는 방법', date: '1/10(일)', releaseDate: '2027-01-03', area: '시', status: 'active' },
+      { week: 2, file: 'data/hw-y27-oreum-litterm-w2.json', label: '2주차 · 시 ② 시상 전개 방식', date: '1/17(일)', releaseDate: '2027-01-10', area: '시', status: 'active' },
+      { week: 3, file: 'data/hw-y27-oreum-litterm-w3.json', label: '3주차 · 시 ③ 시의 표현 기법', date: '1/24(일)', releaseDate: '2027-01-17', area: '시', status: 'active' },
+      { week: 4, file: 'data/hw-y27-oreum-litterm-w4.json', label: '4주차 · 시 ④ 심상과 어조, 실전 해석', date: '1/31(일)', releaseDate: '2027-01-24', area: '시', status: 'active' },
+      { week: 5, file: 'data/hw-y27-oreum-litterm-w5.json', label: '5주차 · 소설 ① 소설의 3요소와 구성의 3요소', date: '2/14(일)', releaseDate: '2027-01-31', area: '소설', status: 'active' },
+      { week: 6, file: 'data/hw-y27-oreum-litterm-w6.json', label: '6주차 · 소설 ② 서술자와 시점, 고전 소설', date: '2/21(일)', releaseDate: '2027-02-14', area: '소설', status: 'active' },
+      { week: 7, file: 'data/hw-y27-oreum-litterm-w7.json', label: '7주차 · 극, 수필의 특징', date: '2/28(일)', releaseDate: '2027-02-21', area: '극, 수필', status: 'active' },
+      { week: 8, file: 'data/hw-y27-oreum-litterm-w8.json', label: '8주차 · 문학의 실전 해석 방법', date: '다음 과정 첫 수업', releaseDate: '2027-02-28', area: '실전', status: 'active' }
+    ]
+  },
   // 독해기초 세 반(2026-12-18 원장님 진도): 수업은 8주, 숙제는 1~7주차(다음 주 단원 예습). 8주차 복합 지문 수업 뒤에는 숙제 없음
   {
     id: 'y27-oreum-dokhae-thu-eungyu',
