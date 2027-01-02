@@ -169,6 +169,7 @@ window.COURSE_LIST = [
   },
   {
     id: 'y27-mexx-hwaeon',
+    confidence: true,   // 확신 표시(○ △ ×) 받는 반(js/conf.js)
     year: 2027,
     academy: 'hanti',
     name: 'MEXX 화법과 언어반',
@@ -186,6 +187,7 @@ window.COURSE_LIST = [
   },
   {
     id: 'y27-mexx-winter-hwaeon',
+    confidence: true,   // 확신 표시(○ △ ×) 받는 반(js/conf.js)
     year: 2027,
     academy: 'hanti',
     name: 'MEXX 종합 화법과 언어(윈터스쿨)',

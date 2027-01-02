@@ -24,11 +24,11 @@ test('표시별 틀린 수, ○인데 틀린 번호, △ ×인데 맞은 번호�
   assert.strictEqual(C.summary(t), '○ 2문항 중 1개 틀림 | △ 1문항 중 0개 틀림 | × 1문항 중 1개 틀림');
 });
 
-test('고3 수능 정규반과 고2 수능반에만 켜져 있다', () => {
+test('고3 수능 정규반, 고2 수능반, MEXX 화법과 언어 두 반에만 켜져 있다', () => {
   global.window = {};
   require('../data/courses.js');
   const on = global.window.COURSE_LIST.filter(c => c.confidence).map(c => c.id).sort();
-  assert.deepStrictEqual(on, ['y27-mexx-h2-suneung', 'y27-oreum-go3', 'y27-oreum-h2-suneung']);
+  assert.deepStrictEqual(on, ['y27-mexx-h2-suneung', 'y27-mexx-hwaeon', 'y27-mexx-winter-hwaeon', 'y27-oreum-go3', 'y27-oreum-h2-suneung']);
 });
 
 test('선택선지 글에서 순번을 교재 번호로 바꾼다', () => {
